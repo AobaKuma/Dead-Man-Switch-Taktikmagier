@@ -1,26 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
-
-	<!--
-		The broom: DMS's anti-materiel rifle rebuilt for magiers. The same bullet, range and accuracy as
-		DMS_AntiMaterialRifle, quicker to aim and cycle, and two magier additions:
-
-		  psychic lift   Militarmagier.PsychicLiftExtension. Only a psycaster - a psylink and psychic
-		                 sensitivity above zero - can wield it (Militarmagier.Patch_EquipmentUtility_CanEquip);
-		                 unlike the AMR it has no FFF heavy-weapon extension, so an exoskeleton or an
-		                 automatroid frame does not qualify. For a psycaster holder, mass (13 kg) and the
-		                 move-speed penalty (-0.15) are divided by 1 + their psychic sensitivity, by the stat
-		                 parts in Patches/Stat_PsychicLift.xml. The penalty is the extension's
-		                 moveSpeedOffset, not equippedStatOffsets, so that it can scale.
-		  broom flight   DMST_BroomFlight below, given to whoever wields it by CompEquippableAbility.
-
-		Crafted after the class II sealed file "artificial psychic circuitry", like the sigil. Senior
-		magiers can spawn with one (DMST_Magier_Veteran's weaponTags).
-
-		comps are not inherited: CompEquippableAbility replaces BaseWeapon's CompEquippable, and two of
-		them would leave the ability on the wrong one (as vanilla's hellcat rifle notes). The rest are
-		DMS_AutomatroidGun's comps, copied from BaseWeapon and BaseGun.
-	-->
 	<ThingDef ParentName="DMS_AutomatroidGun">
 		<defName>DMST_MagierBroom</defName>
 		<label>broom</label>
@@ -58,7 +37,10 @@
 			<RangedWeapon_Cooldown>1.5</RangedWeapon_Cooldown>
 		</statBases>
 		<recipeMaker>
-			<researchPrerequisite>DMST_Occultech_ArtificialPsylink</researchPrerequisite>
+			<researchPrerequisites Inherit="False">
+				<li>PrecisionRifling</li>
+				<li>DMST_Occultech_ArtificialPsylink</li>
+			</researchPrerequisites>
 			<skillRequirements>
 				<Crafting>10</Crafting>
 			</skillRequirements>

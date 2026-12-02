@@ -1,18 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
-
-	<!--
-		Class II (DMS_Sealed) occultech file, on DMS's Occultech tab in the free sealed-column slot (3, 4).
-
-		Obtainable from the attested archive casket only: 1.7/Patches/ArchiveCasket_ArtificialPsylink.xml
-		adds it to the casket's file list, and it is deliberately left out of every data cache. Nothing
-		else in DMS picks sealed projects at random - the deviant handover only draws restricted (class I)
-		files, server hacks only draw techprint projects, and stele extractors only feed restricted
-		knowledge. Unsealing completes it outright; with Fabrication still unfinished the casket holds it
-		as a pending grant until Fabrication is done.
-
-		Completing it triggers DMS's class II sanction (fleet hostility and a raid), as for every sealed file.
-	-->
 	<ResearchProjectDef>
 		<defName>DMST_Occultech_ArtificialPsylink</defName>
 		<label>artificial psychic circuitry</label>
@@ -28,14 +15,15 @@
 			<li>Fabrication</li>
 		</prerequisites>
 		<discoveredLetterTitle>Sealed file II: artificial psychic circuitry</discoveredLetterTitle>
-		<discoveredLetterText>Using the data they have gathered, researchers have finished decoding the sealed technology. It records how the natives of Anima Prime turned thrumbo horn into psylink neuroformers.\n\nPsylink neuroformers can now be made at a fabrication bench from a thrumbo horn and advanced components, and magier sigils from solidified zero-point energy and an advanced component.\n\nThe fleets sealed this file so that no colonized world would learn what a thrumbo horn is worth. Every neuroformer made this way is paid for with a thrumbo.</discoveredLetterText>
+		<discoveredLetterText>Using the data they have gathered, researchers have finished decoding the sealed technology. It records how the natives of Anima Prime turned thrumbo horn into psylink neuroformers.\n\nPsylink neuroformers can now be made at a fabrication bench from a thrumbo horn and advanced components.\n\nThe fleets sealed this file so that no colonized world would learn what a thrumbo horn is worth. Every neuroformer made this way is paid for with a thrumbo.</discoveredLetterText>
 		<descriptionHyperlinks>
 			<ThingDef>PsychicAmplifier</ThingDef>
 			<ThingDef>ThrumboHorn</ThingDef>
+			<ThingDef>DMST_MagierSigil</ThingDef>
+			<ThingDef>DMST_MagierBroom</ThingDef>
 		</descriptionHyperlinks>
 	</ResearchProjectDef>
 
-	<!-- The Anima Prime method: one thrumbo horn and two advanced components make one vanilla psylink neuroformer. -->
 	<RecipeDef>
 		<defName>DMST_Make_PsylinkNeuroformer</defName>
 		<label>make psylink neuroformer</label>
