@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
 
-	<!-- {0} = 所需材料的标签，例如“冲压零件” -->
+	<!-- {0} = 所需材料的标签，例如「冲压零件」 -->
 	<DMST_ConstructNeedsCost>必须以{0}作为目标才能组装构装体。</DMST_ConstructNeedsCost>
 
-	<!-- {0} = 缺少的装备标签，例如“军术士头盔” -->
+	<!-- {0} = 缺少的装备标签，例如「军术士头盔」 -->
 	<DMST_CamouflageNeedsApparel>需要穿戴{0}。</DMST_CamouflageNeedsApparel>
 
 	<!-- {0} = 构装体会占用的心灵熵上限 -->
-	<DMST_ConstructNoCapacity>心灵熵容量不足：此构装体会占用 {0} 点。</DMST_ConstructNoCapacity>
+	<DMST_ConstructNoCapacity>心灵熵容量不足：此构装体会占用{0}点。</DMST_ConstructNoCapacity>
 
 	<DMST_BreakLink>解除术式联结</DMST_BreakLink>
 	<DMST_BreakLinkDesc>解除这个构装体。{CASTER_labelShort}会取回它占用的心灵熵容量。</DMST_BreakLinkDesc>
@@ -29,6 +29,9 @@
 
 	<!-- 教范效益说明。{SPELL} = 法术，{LEVEL} = 所需心灵连结等级，{HOURS} = 此品质下的阅读时间 -->
 	<DMST_ManualTeaches>教授{SPELL}（需要 {LEVEL} 级心灵连结），约需阅读 {HOURS} 小时。</DMST_ManualTeaches>
+	<DMST_ManualProgress>{PAWN_labelShort}：已读 {PERCENT}</DMST_ManualProgress>
+	<DMST_ManualPsylinkTooLow>{PAWN_labelShort}无法从中学会{SPELL}：需要{LEVEL}级心灵连结(目前{CURRENT})。</DMST_ManualPsylinkTooLow>
+	<DMST_ManualAlreadyKnown>{PAWN_labelShort}已经会{SPELL}了。</DMST_ManualAlreadyKnown>
 
 	<!-- 军术士印记。{PAWN} = 持有者 -->
 	<DMST_SigilRecalled>{PAWN_labelShort}的军术士印记展开空间折叠场，将其传送回殖民地。</DMST_SigilRecalled>
@@ -41,8 +44,8 @@
 	<DMST_MagierRevealedMessage>隐身的军术士现形了：{PAWN_labelShort}。</DMST_MagierRevealedMessage>
 
 	<!-- 玩家方穿戴者的迷彩与心灵熵。{PAWN} = 穿戴者；Desc 行中的 {1}、{0} 为心灵熵上限的百分比，HeatDesc 的 {0} 为每秒心灵熵 -->
-	<DMST_CamouflageOverheated>{PAWN_labelShort}的心灵熵过高，无法维持灵能迷彩。在心灵熵降到 {1} 以下之前，迷彩都不会展开。</DMST_CamouflageOverheated>
-	<DMST_CamouflageOverheatedDesc>过热：在心灵熵降到上限的 {0} 以下之前，迷彩都不会展开。</DMST_CamouflageOverheatedDesc>
-	<DMST_CamouflageHeatDesc>躯干上的其他衣物使隐身时每秒积蓄 {0} 心灵熵。达到上限的 {1} 时迷彩会失效。</DMST_CamouflageHeatDesc>
+	<DMST_CamouflageOverheated>{PAWN_labelShort}心灵熵过高因此无法维持迷彩。在心灵熵降到{1}以下之前都无法展开。</DMST_CamouflageOverheated>
+	<DMST_CamouflageOverheatedDesc>过热：在心灵熵降到上限的{0}以下之前，迷彩都不会展开。</DMST_CamouflageOverheatedDesc>
+	<DMST_CamouflageHeatDesc>躯干上的其他衣物使隐身时每秒积蓄{0}心灵熵。达到上限的{1}时将无法维持迷彩。</DMST_CamouflageHeatDesc>
 
 </LanguageData>

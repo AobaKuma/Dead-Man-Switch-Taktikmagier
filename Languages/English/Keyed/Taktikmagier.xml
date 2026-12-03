@@ -29,6 +29,12 @@
 
 	<!-- Field manual benefit line. {SPELL} = spell, {LEVEL} = psylink level needed, {HOURS} = reading time at this quality -->
 	<DMST_ManualTeaches>Teaches {SPELL} (psylink level {LEVEL} needed). About {HOURS} hours of reading.</DMST_ManualTeaches>
+	<!-- One line per reader part-way through the manual. {PAWN} = reader, {PERCENT} = share read so far -->
+	<DMST_ManualProgress>{PAWN_labelShort}: {PERCENT} read</DMST_ManualProgress>
+
+	<!-- Shown once when a pawn ordered to read a field manual cannot learn from it. {PAWN} = reader, {SPELL} = spell label, {LEVEL} = psylink level needed, {CURRENT} = the reader's psylink level -->
+	<DMST_ManualPsylinkTooLow>{PAWN_labelShort} cannot learn {SPELL} from this manual: it needs psylink level {LEVEL}, and {PAWN_pronoun} has level {CURRENT}.</DMST_ManualPsylinkTooLow>
+	<DMST_ManualAlreadyKnown>{PAWN_labelShort} already knows {SPELL}; this manual has nothing more to teach {PAWN_objective}.</DMST_ManualAlreadyKnown>
 
 	<!-- Magier sigil. {PAWN} = the bearer -->
 	<DMST_SigilRecalled>{PAWN_labelShort}'s magier sigil folded space and carried {PAWN_objective} back to the colony.</DMST_SigilRecalled>

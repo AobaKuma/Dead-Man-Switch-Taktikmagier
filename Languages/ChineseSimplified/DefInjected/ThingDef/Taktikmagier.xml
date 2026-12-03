@@ -1,30 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
 
-	<DMST_Turret_Sentry.label>哨戒炮塔</DMST_Turret_Sentry.label>
-	<DMST_Turret_Sentry.description>快速部署的一次性遥控炮塔，部署后可持续运作约12小时，能量耗尽后便会自动关机。这类装备通常被部署在城镇战环境中用于伏击敌人。</DMST_Turret_Sentry.description>
+	<DMST_Turret_Sentry.label>哨戒砲塔</DMST_Turret_Sentry.label>
+	<DMST_Turret_Sentry.description>一种能够快速部署的抛弃式遥控砲塔，部署后可持续运作约12小时，能量耗尽后便会自动关机。这类装备通常被部署在城镇战环境中用于伏击敌人。</DMST_Turret_Sentry.description>
 
 	<DMST_Construct_Gargoyle.label>石像鬼</DMST_Construct_Gargoyle.label>
-	<DMST_Construct_Gargoyle.description>由强大的灵能所驱动的组装零件。它会主动攻击附近的威胁，并保护主人免于任何伤害。\n\n&lt;color=#E5E54C&gt;游戏效果：&lt;/color&gt;构装体会占用召唤它的施术者的一部分心灵熵上限。同时维持过多构装体会使施术者无法施放其他能力。</DMST_Construct_Gargoyle.description>
+	<DMST_Construct_Gargoyle.description>由灵能驱动的组装零件。它会主动攻击附近的威胁，并保护主人免于任何伤害。\n\n&lt;color=#E5E54C&gt;游戏效果：&lt;/color&gt;构装体会占用召唤它的施术者的一部分心灵熵上限。同时维持过多构装体会使施术者无法施放其他能力。</DMST_Construct_Gargoyle.description>
 
 	<DMST_Apparel_MagierHelmet.label>军术士头盔</DMST_Apparel_MagierHelmet.label>
-	<DMST_Apparel_MagierHelmet.description>军术士配戴的灵能头盔。以战术头盔为基础，覆上一顶由军规纤维制成的高耸尖帽。其表面带有灵能驱动的主动迷彩，但要达成完全隐形还需要搭配军术士斗篷。</DMST_Apparel_MagierHelmet.description>
+	<DMST_Apparel_MagierHelmet.description>一顶军术士配戴的战术头盔，实际上其内里与制式战术头盔相同，但外面套了由特殊纤维制成的高耸尖帽。\n\n其特殊纤维表面带有灵能驱动的主动迷彩，但要达成完全隐形还需要搭配军术士斗篷。</DMST_Apparel_MagierHelmet.description>
 
 	<DMST_Apparel_MagierCloak.label>军术士斗篷</DMST_Apparel_MagierCloak.label>
 	<DMST_Apparel_MagierCloak.description>军术士配备的主动光学迷彩斗篷。具备由灵能驱动的主动迷彩能力，运作时会消耗心灵熵。需搭配军术士头盔才能生效。</DMST_Apparel_MagierCloak.description>
 
 	<DMST_FieldManual.label>军术教范</DMST_FieldManual.label>
-	<DMST_FieldManual.description>殖民舰队的野战教范：将一个军术士法术拆解成编号的操练，印制后统一配发。读完它，心灵连结等级足以施放该法术的施术者就能学会。</DMST_FieldManual.description>
+	<DMST_FieldManual.description>殖民舰队统一配发给灵能者训练军术士技能的野战教范。虽然内容冗长无趣但只要读者识字并且心灵连结等级足以施放该法术那基本都能够学会。</DMST_FieldManual.description>
 
 	<DMST_Konzentrat.label>专注安瓿</DMST_Konzentrat.label>
-	<DMST_Konzentrat.description>舰队配发给前线施术者的注射剂，用在没有时间冥想的时候。它能当场把军术士的心灵专注强行拉回来，代价是半天内心灵敏感度变得迟钝。连续施打数剂有过量的风险。</DMST_Konzentrat.description>
+	<DMST_Konzentrat.description>舰队配发给前线施术者的注射剂，在没有时间冥想的战场上快速恢复精神专注力，代价是半天内心灵敏感度变得迟钝。连续施打有过量的风险。</DMST_Konzentrat.description>
 	<DMST_Konzentrat.ingestible.ingestCommandString>注射{0}</DMST_Konzentrat.ingestible.ingestCommandString>
 	<DMST_Konzentrat.ingestible.ingestReportString>正在注射{0}。</DMST_Konzentrat.ingestible.ingestReportString>
 
 	<DMST_MagierSigil.label>军术士印记</DMST_MagierSigil.label>
-	<DMST_MagierSigil.description>殖民舰队战术法师队用来辨识施法者身份的植入物及识别条码，通常来说是用来防止舰队中的成员酿下大错之后才意识到识别者的特殊身份。除了识别功能外本身还通过超凡力量系结着施法者潜意识中最安全的地方，使其在失去意识及邻近死亡时产生一个空间折叠场来回避危险，以及避免活着落入敌人手中。\n\n&lt;color=#E5E54C&gt;游戏效果：&lt;/color&gt;持有者倒地时有 80% 几率为其止血包扎并传送——玩家阵营传送到殖民地的床边，其他阵营则离开地图。持有者死亡时，遗体也会以同样方式传送。囚犯、奴隶或麻醉中不会触发。</DMST_MagierSigil.description>
+	<DMST_MagierSigil.description>殖民舰队战术法师队用来辨识施法者身份的植入物及识别条码，通常来说是用来防止舰队中的成员酿下大错之后才意识到识别者的特殊身份。\n\n除了识别功能外本身还透过超凡力量系结着施法者潜意识中最安全的地方，使其在失去意识及邻近死亡时产生一个空间折叠场来回避危险，以及避免活着落入敌人手中。\n\n&lt;color=#E5E54C&gt;游戏效果：&lt;/color&gt;持有者倒地时有 80% 机率为其止血包扎并传送——玩家阵营传送到殖民地的床边，其他阵营则离开地图。持有者死亡时，遗体也会以同样方式传送。囚犯、奴隶或麻醉中不会触发。</DMST_MagierSigil.description>
 
 	<DMST_MagierBroom.label>扫帚</DMST_MagierBroom.label>
-	<DMST_MagierBroom.description>一种由制式机兵半自动步枪改造的反器材步枪，比军术士在训练时所使用的战术扫帚还要实用，但美中不足的是没法用来扫地。这种由钨钢合金与灵质所打造的特制步枪刻有将灵能转换为斥力的精密魔纹，能够被动地使用灵能来降低自己的重量甚至在主动激发时能够带着使用者进行长距离飞行。\n\n&lt;color=#E5E54C&gt;游戏效果：&lt;/color&gt;只有灵能者（拥有心灵连结且具备心灵敏感度）才能持用。由灵能者持有时，其重量与移动惩罚会除以（1 + 持有者的心灵敏感度）。持用者获得心灵技能「扫帚飞行」。</DMST_MagierBroom.description>
+	<DMST_MagierBroom.description>一种由制式机兵半自动步枪改造的反器材步枪，比军术士在训练时所使用的战术扫帚还要实用，但美中不足的是没法像战术扫帚一样用来扫地。\n\n这种由钨钢合金与灵质所打造的特制步枪刻有将灵能转换为斥力的精密魔纹，能够被动地使用灵能来降低自己的重量甚至在主动激发时能够带着使用者进行长距离飞行。\n\n&lt;color=#E5E54C&gt;游戏效果：&lt;/color&gt;只有灵能者（拥有心灵连结且具备心灵敏感度）才能持用。由灵能者持有时，其重量与移动惩罚会除以（1 + 持有者的心灵敏感度）。持用者获得心灵技能「扫帚飞行」，并能飞往大地图上的其他地点，每飞行一格都会累积神经热。</DMST_MagierBroom.description>
+	<DMST_MagierBroom.comps.CompWorldFlight.commandLabel>扫帚远航</DMST_MagierBroom.comps.CompWorldFlight.commandLabel>
+	<DMST_MagierBroom.comps.CompWorldFlight.commandDesc>乘着扫帚的斥力魔纹飞越大地图，前往其他地点。持用者必须在露天处起飞。</DMST_MagierBroom.comps.CompWorldFlight.commandDesc>
+
+	<DMST_BroomFlightLeaving.label>扫帚飞行者（起飞）</DMST_BroomFlightLeaving.label>
+	<DMST_BroomFlightIncoming.label>扫帚飞行者（降落）</DMST_BroomFlightIncoming.label>
 
 </LanguageData>

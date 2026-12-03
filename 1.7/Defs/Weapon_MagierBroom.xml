@@ -3,7 +3,7 @@
 	<ThingDef ParentName="DMS_AutomatroidGun">
 		<defName>DMST_MagierBroom</defName>
 		<label>broom</label>
-		<description>An anti-materiel rifle converted from the standard-issue Mech Semiauto Rifle. It is more practical than the tactical brooms magiers use in training; its one shortcoming is that it cannot sweep the floor. Forged from tungsteel alloy and psychic matter, it is engraved with precise sigils that turn psychic power into repulsion. Passively they use psychic power to lighten the rifle, and when actively triggered they can even carry the wielder on a long flight.\n\n&lt;color=#E5E54C&gt;Gameplay effect:&lt;/color&gt; only psycasters (a psylink and psychic sensitivity) can wield it. In a psycaster's hands its mass and movement penalty are divided by 1 + their psychic sensitivity. The wielder gains the psycast "broom flight".</description>
+		<description>An anti-materiel rifle converted from the standard-issue Mech Semiauto Rifle. It is more practical than the tactical brooms magiers use in training; its one shortcoming is that it cannot sweep the floor. Forged from tungsteel alloy and psychic matter, it is engraved with precise sigils that turn psychic power into repulsion. Passively they use psychic power to lighten the rifle, and when actively triggered they can even carry the wielder on a long flight.\n\n&lt;color=#E5E54C&gt;Gameplay effect:&lt;/color&gt; only psycasters (a psylink and psychic sensitivity) can wield it. In a psycaster's hands its mass and movement penalty are divided by 1 + their psychic sensitivity. The wielder gains the psycast "broom flight", and can fly to another location on the world map, paying in neural heat for each tile flown.</description>
 		<descriptionHyperlinks>
 			<AbilityDef>DMST_BroomFlight</AbilityDef>
 		</descriptionHyperlinks>
@@ -26,6 +26,9 @@
 			hands like the horizontally drawn DMS guns. On the ground and in icons it stays diagonal.
 		-->
 		<equippedAngleOffset>45</equippedAngleOffset>
+		<!-- World flight landing: the arrival skyfaller, then FFF's invisible container that lets the wielder out at once. -->
+		<dropPodFaller>DMST_BroomFlightIncoming</dropPodFaller>
+		<dropPodActive>FFF_WorldFlightActive</dropPodActive>
 		<soundInteract>Interact_Rifle</soundInteract>
 		<statBases>
 			<WorkToMake>60000</WorkToMake>
@@ -72,6 +75,21 @@
 		<comps Inherit="False">
 			<li Class="CompProperties_EquippableAbility">
 				<abilityDef>DMST_BroomFlight</abilityDef>
+			</li>
+			<li Class="Fortified.CompProperties_WorldFlight">
+				<commandLabel>broom voyage</commandLabel>
+				<commandDesc>Ride the broom's repulsion sigils across the world map to another location. The wielder must take off in the open.</commandDesc>
+				<iconPath>Item/DMS_MageBroom</iconPath>
+				<maxDistance>20</maxDistance>
+				<cooldownTicks>60000</cooldownTicks>
+				<skyfallerLeaving>DMST_BroomFlightLeaving</skyfallerLeaving>
+				<workers>
+					<li Class="Fortified.WorldFlightWorker_PsychicEntropy">
+						<minPsylinkLevel>1</minPsylinkLevel>
+						<baseEntropy>5</baseEntropy>
+						<entropyPerTile>2</entropyPerTile>
+					</li>
+				</workers>
 			</li>
 			<li Class="CompProperties_Forbiddable" />
 			<li Class="CompProperties_Styleable" />
@@ -136,5 +154,76 @@
 			<li Class="Militarmagier.NoPsytrainerExtension" />
 		</modExtensions>
 	</AbilityDef>
+
+	<!--
+		World flight takeoff and landing, on FFF's bases (FFF 1.6/Defs/Base_WorldFlight.xml). FFF's
+		default is a rocket's fire and smoke and drop pod sounds; the broom instead leaves a psychic glow
+		(FFF.WorldFlightEffectExtension), uses the longjump sounds of the broom flight psycast, and shrinks
+		the wielder as they climb away and grows them back as they come down.
+	-->
+	<ThingDef ParentName="FFF_WorldFlightLeavingBase">
+		<defName>DMST_BroomFlightLeaving</defName>
+		<label>broom flier (leaving)</label>
+		<skyfaller>
+			<anticipationSound>Longjump_Jump</anticipationSound>
+			<shadowSize>(0.8, 0.8)</shadowSize>
+		</skyfaller>
+		<modExtensions>
+			<li Class="Fortified.WorldFlightEffectExtension">
+				<flecks>
+					<li>
+						<fleckDef>LightningGlow</fleckDef>
+						<interval>4</interval>
+						<scale>0.8~1.2</scale>
+					</li>
+					<li>
+						<fleckDef>AirPuff</fleckDef>
+						<interval>10</interval>
+						<atGround>true</atGround>
+						<timeRange>-1~0.3</timeRange>
+						<scale>1.5~2</scale>
+					</li>
+				</flecks>
+				<pawnScaleCurve>
+					<points>
+						<li>(0, 1)</li>
+						<li>(1, 0.4)</li>
+					</points>
+				</pawnScaleCurve>
+			</li>
+		</modExtensions>
+	</ThingDef>
+
+	<!-- skyfaller Inherit="False" drops the base's drop pod fall whistle and impact thud. -->
+	<ThingDef ParentName="FFF_WorldFlightIncomingBase">
+		<defName>DMST_BroomFlightIncoming</defName>
+		<label>broom flier (incoming)</label>
+		<skyfaller Inherit="False">
+			<movementType>Decelerate</movementType>
+			<speed>0.8</speed>
+			<shadow>Things/Skyfaller/SkyfallerShadowDropPod</shadow>
+			<shadowSize>(0.8, 0.8)</shadowSize>
+			<impactSound>Longjump_Land</impactSound>
+			<motesPerCell>0</motesPerCell>
+		</skyfaller>
+		<modExtensions>
+			<li Class="Fortified.WorldFlightEffectExtension">
+				<flecks>
+					<li>
+						<fleckDef>LightningGlow</fleckDef>
+						<interval>4</interval>
+						<scale>0.8~1.2</scale>
+					</li>
+				</flecks>
+				<vanillaImpactEffects>false</vanillaImpactEffects>
+				<pawnScaleCurve>
+					<points>
+						<li>(0, 0.4)</li>
+						<li>(1, 1)</li>
+					</points>
+				</pawnScaleCurve>
+			</li>
+		</modExtensions>
+	</ThingDef>
 
 </Defs>

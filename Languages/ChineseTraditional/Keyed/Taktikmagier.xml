@@ -8,7 +8,7 @@
 	<DMST_CamouflageNeedsApparel>需要穿戴{0}。</DMST_CamouflageNeedsApparel>
 
 	<!-- {0} = 構裝體會佔用的心靈熵上限 -->
-	<DMST_ConstructNoCapacity>心靈熵容量不足：此構裝體會佔用 {0} 點。</DMST_ConstructNoCapacity>
+	<DMST_ConstructNoCapacity>心靈熵容量不足：此構裝體會佔用{0}點。</DMST_ConstructNoCapacity>
 
 	<DMST_BreakLink>解除術式聯結</DMST_BreakLink>
 	<DMST_BreakLinkDesc>解除這個構裝體。{CASTER_labelShort}會取回它佔用的心靈熵容量。</DMST_BreakLinkDesc>
@@ -29,6 +29,9 @@
 
 	<!-- 教範效益說明。{SPELL} = 法術，{LEVEL} = 所需心靈連結等級，{HOURS} = 此品質下的閱讀時間 -->
 	<DMST_ManualTeaches>教授{SPELL}（需要 {LEVEL} 級心靈連結），約需閱讀 {HOURS} 小時。</DMST_ManualTeaches>
+	<DMST_ManualProgress>{PAWN_labelShort}：已讀 {PERCENT}</DMST_ManualProgress>
+	<DMST_ManualPsylinkTooLow>{PAWN_labelShort}無法從中學會{SPELL}：需要{LEVEL}級心靈連結(目前{CURRENT})。</DMST_ManualPsylinkTooLow>
+	<DMST_ManualAlreadyKnown>{PAWN_labelShort}已經會{SPELL}了。</DMST_ManualAlreadyKnown>
 
 	<!-- 軍術士印記。{PAWN} = 持有者 -->
 	<DMST_SigilRecalled>{PAWN_labelShort}的軍術士印記展開空間摺疊場，將其傳送回殖民地。</DMST_SigilRecalled>
@@ -41,8 +44,8 @@
 	<DMST_MagierRevealedMessage>隱身的軍術士現形了：{PAWN_labelShort}。</DMST_MagierRevealedMessage>
 
 	<!-- 玩家方穿戴者的迷彩與心靈熵。{PAWN} = 穿戴者；Desc 行中的 {1}、{0} 為心靈熵上限的百分比，HeatDesc 的 {0} 為每秒心靈熵 -->
-	<DMST_CamouflageOverheated>{PAWN_labelShort}的心靈熵過高，無法維持靈能迷彩。在心靈熵降到 {1} 以下之前，迷彩都不會展開。</DMST_CamouflageOverheated>
-	<DMST_CamouflageOverheatedDesc>過熱：在心靈熵降到上限的 {0} 以下之前，迷彩都不會展開。</DMST_CamouflageOverheatedDesc>
-	<DMST_CamouflageHeatDesc>軀幹上的其他衣物使隱身時每秒積蓄 {0} 心靈熵。達到上限的 {1} 時迷彩會失效。</DMST_CamouflageHeatDesc>
+	<DMST_CamouflageOverheated>{PAWN_labelShort}心靈熵過高因此無法維持迷彩。在心靈熵降到{1}以下之前都無法展開。</DMST_CamouflageOverheated>
+	<DMST_CamouflageOverheatedDesc>過熱：在心靈熵降到上限的{0}以下之前，迷彩都不會展開。</DMST_CamouflageOverheatedDesc>
+	<DMST_CamouflageHeatDesc>軀幹上的其他衣物使隱身時每秒積蓄{0}心靈熵。達到上限的{1}時將無法維持迷彩。</DMST_CamouflageHeatDesc>
 
 </LanguageData>

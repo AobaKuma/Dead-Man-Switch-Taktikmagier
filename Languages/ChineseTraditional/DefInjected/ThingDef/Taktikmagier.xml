@@ -2,29 +2,34 @@
 <LanguageData>
 
 	<DMST_Turret_Sentry.label>哨戒砲塔</DMST_Turret_Sentry.label>
-	<DMST_Turret_Sentry.description>快速部署的拋棄式遙控砲塔，部署後可持續運作約12小時，能量耗盡後便會自動關機。這類裝備通常被部署在城鎮戰環境中用於伏擊敵人。</DMST_Turret_Sentry.description>
+	<DMST_Turret_Sentry.description>一種能夠快速部署的拋棄式遙控砲塔，部署後可持續運作約12小時，能量耗盡後便會自動關機。這類裝備通常被部署在城鎮戰環境中用於伏擊敵人。</DMST_Turret_Sentry.description>
 
 	<DMST_Construct_Gargoyle.label>石像鬼</DMST_Construct_Gargoyle.label>
-	<DMST_Construct_Gargoyle.description>由強大的靈能所驅動的組裝零件。它會主動攻擊附近的威脅，並保護主人免於任何傷害。\n\n&lt;color=#E5E54C&gt;遊戲效果：&lt;/color&gt;構裝體會佔用召喚它的施術者的一部分心靈熵上限。同時維持過多構裝體會使施術者無法施放其他能力。</DMST_Construct_Gargoyle.description>
+	<DMST_Construct_Gargoyle.description>由靈能驅動的組裝零件。它會主動攻擊附近的威脅，並保護主人免於任何傷害。\n\n&lt;color=#E5E54C&gt;遊戲效果：&lt;/color&gt;構裝體會佔用召喚它的施術者的一部分心靈熵上限。同時維持過多構裝體會使施術者無法施放其他能力。</DMST_Construct_Gargoyle.description>
 
 	<DMST_Apparel_MagierHelmet.label>軍術士頭盔</DMST_Apparel_MagierHelmet.label>
-	<DMST_Apparel_MagierHelmet.description>軍術士配戴的靈能頭盔。以戰術頭盔為基礎，覆上一頂由軍規纖維製成的高聳尖帽。其表面帶有靈能驅動的主動迷彩，但要達成完全隱形還需要搭配軍術士斗篷。</DMST_Apparel_MagierHelmet.description>
+	<DMST_Apparel_MagierHelmet.description>一頂軍術士配戴的戰術頭盔，實際上其內裏與制式戰術頭盔相同，但外面套了由特殊纖維製成的高聳尖帽。\n\n其特殊纖維表面帶有靈能驅動的主動迷彩，但要達成完全隱形還需要搭配軍術士斗篷。</DMST_Apparel_MagierHelmet.description>
 
 	<DMST_Apparel_MagierCloak.label>軍術士斗篷</DMST_Apparel_MagierCloak.label>
 	<DMST_Apparel_MagierCloak.description>軍術士配備的主動光學迷彩斗篷。具備由靈能驅動的主動迷彩能力，運作時會消耗心靈熵。需搭配軍術士頭盔才能生效。</DMST_Apparel_MagierCloak.description>
 
 	<DMST_FieldManual.label>軍術教範</DMST_FieldManual.label>
-	<DMST_FieldManual.description>殖民艦隊的野戰教範：將一個軍術士法術拆解成編號的操練，印製後統一配發。讀完它，心靈連結等級足以施放該法術的施術者就能學會。</DMST_FieldManual.description>
+	<DMST_FieldManual.description>殖民艦隊統一配發給靈能者訓練軍術士技能的野戰教範。雖然內容冗長無趣但只要讀者識字並且心靈連結等級足以施放該法術那基本都能夠學會。</DMST_FieldManual.description>
 
 	<DMST_Konzentrat.label>專注安瓿</DMST_Konzentrat.label>
-	<DMST_Konzentrat.description>艦隊配發給前線施術者的注射劑，用在沒有時間冥想的時候。它能當場把軍術士的心靈專注強行拉回來，代價是半天內心靈敏感度變得遲鈍。連續施打數劑有過量的風險。</DMST_Konzentrat.description>
+	<DMST_Konzentrat.description>艦隊配發給前線施術者的注射劑，在沒有時間冥想的戰場上快速恢復精神專注力，代價是半天內心靈敏感度變得遲鈍。連續施打有過量的風險。</DMST_Konzentrat.description>
 	<DMST_Konzentrat.ingestible.ingestCommandString>注射{0}</DMST_Konzentrat.ingestible.ingestCommandString>
 	<DMST_Konzentrat.ingestible.ingestReportString>正在注射{0}。</DMST_Konzentrat.ingestible.ingestReportString>
 
 	<DMST_MagierSigil.label>軍術士印記</DMST_MagierSigil.label>
-	<DMST_MagierSigil.description>殖民艦隊戰術法師隊用來辨識施法者身份的植入物及識別條碼，通常來說是用來防止艦隊中的成員釀下大錯之後才意識到識別者的特殊身份。除了識別功能外本身還透過超凡力量繫結著施法者潛意識中最安全的地方，使其在失去意識及鄰近死亡時產生一個空間摺疊場來迴避危險，以及避免活著落入敵人手中。\n\n&lt;color=#E5E54C&gt;遊戲效果：&lt;/color&gt;持有者倒地時有 80% 機率為其止血包紮並傳送——玩家陣營傳送到殖民地的床邊，其他陣營則離開地圖。持有者死亡時，遺體也會以同樣方式傳送。囚犯、奴隸或麻醉中不會觸發。</DMST_MagierSigil.description>
+	<DMST_MagierSigil.description>殖民艦隊戰術法師隊用來辨識施法者身份的植入物及識別條碼，通常來說是用來防止艦隊中的成員釀下大錯之後才意識到識別者的特殊身份。\n\n除了識別功能外本身還透過超凡力量繫結著施法者潛意識中最安全的地方，使其在失去意識及鄰近死亡時產生一個空間摺疊場來迴避危險，以及避免活著落入敵人手中。\n\n&lt;color=#E5E54C&gt;遊戲效果：&lt;/color&gt;持有者倒地時有 80% 機率為其止血包紮並傳送——玩家陣營傳送到殖民地的床邊，其他陣營則離開地圖。持有者死亡時，遺體也會以同樣方式傳送。囚犯、奴隸或麻醉中不會觸發。</DMST_MagierSigil.description>
 
 	<DMST_MagierBroom.label>掃帚</DMST_MagierBroom.label>
-	<DMST_MagierBroom.description>一種由制式機兵半自動步槍改造的反器材步槍，比軍術士在訓練時所使用的戰術掃帚還要實用，但美中不足的是沒法用來掃地。這種由鎢鋼合金與靈質所打造的特製步槍刻有將靈能轉換為斥力的精密魔紋，能夠被動地使用靈能來降低自己的重量甚至在主動激發時能夠帶著使用者進行長距離飛行。\n\n&lt;color=#E5E54C&gt;遊戲效果：&lt;/color&gt;只有靈能者（擁有心靈連結且具備心靈敏感度）才能持用。由靈能者持有時，其重量與移動懲罰會除以（1 + 持有者的心靈敏感度）。持用者獲得心靈技能「掃帚飛行」。</DMST_MagierBroom.description>
+	<DMST_MagierBroom.description>一種由制式機兵半自動步槍改造的反器材步槍，比軍術士在訓練時所使用的戰術掃帚還要實用，但美中不足的是沒法像戰術掃帚一樣用來掃地。\n\n這種由鎢鋼合金與靈質所打造的特製步槍刻有將靈能轉換為斥力的精密魔紋，能夠被動地使用靈能來降低自己的重量甚至在主動激發時能夠帶著使用者進行長距離飛行。\n\n&lt;color=#E5E54C&gt;遊戲效果：&lt;/color&gt;只有靈能者（擁有心靈連結且具備心靈敏感度）才能持用。由靈能者持有時，其重量與移動懲罰會除以（1 + 持有者的心靈敏感度）。持用者獲得心靈技能「掃帚飛行」，並能飛往大地圖上的其他地點，每飛行一格都會累積神經熱。</DMST_MagierBroom.description>
+	<DMST_MagierBroom.comps.CompWorldFlight.commandLabel>掃帚遠航</DMST_MagierBroom.comps.CompWorldFlight.commandLabel>
+	<DMST_MagierBroom.comps.CompWorldFlight.commandDesc>乘著掃帚的斥力魔紋飛越大地圖，前往其他地點。持用者必須在露天處起飛。</DMST_MagierBroom.comps.CompWorldFlight.commandDesc>
+
+	<DMST_BroomFlightLeaving.label>掃帚飛行者（起飛）</DMST_BroomFlightLeaving.label>
+	<DMST_BroomFlightIncoming.label>掃帚飛行者（降落）</DMST_BroomFlightIncoming.label>
 
 </LanguageData>

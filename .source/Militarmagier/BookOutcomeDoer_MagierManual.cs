@@ -2,7 +2,9 @@ using RimWorld;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using Verse;
+using Verse.AI;
 using Verse.Grammar;
 
 namespace Militarmagier
@@ -37,6 +39,12 @@ namespace Militarmagier
 
         private List<Pawn> progressKeys;
         private List<float> progressValues;
+
+        /// <summary>
+        /// The ordered reading job last told why it teaches nothing, so each order gets one message.
+        /// A book is reserved by one reader at a time, so one id is enough. Not saved.
+        /// </summary>
+        private int warnedJobId = -1;
 
         /// <summary>
         /// Set before the book is generated (i.e. before its quality is set) to choose the spell
@@ -92,6 +100,7 @@ namespace Militarmagier
         {
             if (!CanLearn(reader))
             {
+                WarnIfOrderedInVain(reader);
                 return;
             }
 
@@ -109,6 +118,32 @@ namespace Militarmagier
                 reader, MessageTypeDefOf.PositiveEvent);
         }
 
+        /// <summary>
+        /// Tells the player, once per reading order, why a reader they told to read this learns nothing.
+        /// Only for ordered reading: colonists who pick the book up for recreation are not worth a message.
+        /// </summary>
+        private void WarnIfOrderedInVain(Pawn reader)
+        {
+            Job job = reader?.CurJob;
+            if (job == null || !job.playerForced || job.loadID == warnedJobId || spell == null || reader.abilities == null)
+            {
+                return;
+            }
+            warnedJobId = job.loadID;
+
+            string text;
+            if (reader.abilities.GetAbility(spell) != null)
+            {
+                text = "DMST_ManualAlreadyKnown".Translate(reader.Named("PAWN"), spell.label.Named("SPELL"));
+            }
+            else
+            {
+                text = "DMST_ManualPsylinkTooLow".Translate(reader.Named("PAWN"), spell.label.Named("SPELL"),
+                    spell.level.Named("LEVEL"), reader.GetPsylinkLevel().Named("CURRENT"));
+            }
+            Messages.Message(text, reader, MessageTypeDefOf.RejectInput, historical: false);
+        }
+
         public override string GetBenefitsString(Pawn reader = null)
         {
             if (spell == null)
@@ -117,8 +152,32 @@ namespace Militarmagier
             }
 
             float hours = Props.readingToLearn / QualitySpeedFactor / GenDate.TicksPerHour;
-            return " - " + "DMST_ManualTeaches".Translate(spell.LabelCap.Named("SPELL"), spell.level.Named("LEVEL"),
-                hours.ToString("0.#").Named("HOURS"));
+            StringBuilder text = new StringBuilder(" - ");
+            text.Append("DMST_ManualTeaches".Translate(spell.LabelCap.Named("SPELL"), spell.level.Named("LEVEL"),
+                hours.ToString("0.#").Named("HOURS")));
+
+            // Vanilla never passes a reader here, so list everyone part-way through: progress is otherwise invisible
+            // and a manual takes several sittings.
+            foreach (KeyValuePair<Pawn, float> pair in progress)
+            {
+                if (pair.Key == null || pair.Key.Dead)
+                {
+                    continue;
+                }
+                text.Append("\n   - ");
+                text.Append("DMST_ManualProgress".Translate(pair.Key.Named("PAWN"),
+                    (pair.Value / Props.readingToLearn).ToStringPercent().Named("PERCENT")));
+            }
+            return text.ToString();
+        }
+
+        /// <summary>
+        /// Reading progress changes, so the book's description must be rebuilt rather than cached. Book only asks
+        /// this when it builds the description, so it has to be true from the start, not just once someone reads.
+        /// </summary>
+        public override bool BenefitDetailsCanChange(Pawn reader = null)
+        {
+            return spell != null;
         }
 
         public override IEnumerable<Dialog_InfoCard.Hyperlink> GetHyperlinks()
