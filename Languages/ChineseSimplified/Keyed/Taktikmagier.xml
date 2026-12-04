@@ -48,4 +48,10 @@
 	<DMST_CamouflageOverheatedDesc>过热：在心灵熵降到上限的{0}以下之前，迷彩都不会展开。</DMST_CamouflageOverheatedDesc>
 	<DMST_CamouflageHeatDesc>躯干上的其他衣物使隐身时每秒积蓄{0}心灵熵。达到上限的{1}时将无法维持迷彩。</DMST_CamouflageHeatDesc>
 
+	<!-- 舰队任务（“金丝雀小队”剧本）。Summary：{FLEET} = 舰队派系名称，{MIN}/{MAX} = 任务间隔天数，{DECLINED}/{FAILED} = 失去的好感度。Terms 与信件：{FLEET} = 舰队派系，{QUEST} = 任务名称 -->
+	<DMST_FleetMissionsSummary>只要{FLEET}并未敌对，且先前的任务都已结束，每{MIN}至{MAX}天就会下达一项任务。拒绝任务会失去{DECLINED}点好感度；接受后任务失败则失去{FAILED}点。</DMST_FleetMissionsSummary>
+	<DMST_FleetMissionTerms>舰队命令：拒绝此任务将失去{DECLINED}点与{FLEET_name}的好感度，接受后失败则失去{FAILED}点。取消此任务或任其逾期，都视同拒绝。</DMST_FleetMissionTerms>
+	<DMST_FleetMissionLetterLabel>舰队命令：{QUEST}</DMST_FleetMissionLetterLabel>
+	<DMST_FleetMissionLetterText>{FLEET_name}下达了新的命令：{QUEST}。</DMST_FleetMissionLetterText>
+
 </LanguageData>

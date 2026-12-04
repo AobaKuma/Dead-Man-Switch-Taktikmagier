@@ -23,6 +23,15 @@ namespace Militarmagier
         /// <summary>Chance to carry a field manual for one of the spells this pawn knows.</summary>
         public float manualChance;
 
+        /// <summary>
+        /// Put on any of the kind's apparelRequired the apparel generator left out, where the pawn can
+        /// wear it with what she has on. The generator's overlap test is stricter than the wear check: it
+        /// compares every body-part group the two pieces touch, so the magier helmet (upper head) and the
+        /// stealth mask (mouth, neck) both reach the full head and the generator never gives both, though
+        /// a pawn can wear them together.
+        /// </summary>
+        public bool completeRequiredApparel;
+
         public override IEnumerable<string> ConfigErrors()
         {
             foreach (string error in base.ConfigErrors())
@@ -64,6 +73,33 @@ namespace Militarmagier
             if (manualChance > 0f && Rand.Chance(manualChance))
             {
                 GiveManual(pawn);
+            }
+
+            if (completeRequiredApparel)
+            {
+                CompleteRequiredApparel(pawn);
+            }
+        }
+
+        private static void CompleteRequiredApparel(Pawn pawn)
+        {
+            List<ThingDef> required = pawn.kindDef?.apparelRequired;
+            if (required == null || pawn.apparel == null)
+            {
+                return;
+            }
+            foreach (ThingDef def in required)
+            {
+                if (def?.apparel == null
+                    || pawn.apparel.WornApparel.Any(a => a.def == def)
+                    || !def.apparel.PawnCanWear(pawn)
+                    || !pawn.apparel.WornApparel.All(a => ApparelUtility.CanWearTogether(def, a.def, pawn.RaceProps.body)))
+                {
+                    continue;
+                }
+                Apparel apparel = (Apparel)ThingMaker.MakeThing(def, def.MadeFromStuff ? GenStuff.DefaultStuffFor(def) : null);
+                PawnApparelGenerator.PostProcessApparel(apparel, pawn);
+                pawn.apparel.Wear(apparel, dropReplacedApparel: false);
             }
         }
 

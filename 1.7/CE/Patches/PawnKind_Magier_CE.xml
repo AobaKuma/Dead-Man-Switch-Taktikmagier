@@ -2,12 +2,12 @@
 <Patch>
 
 	<!--
-		CE loadouts for all three magier tiers. The xpath matches every kind at once - the
-		magazine counts scale with rank via the separate operations below rather than by
-		duplicating the whole extension three times.
+		CE loadouts for all three magier tiers, and Canary Squad's detached magiers (standard
+		load, for their brooms). The xpath matches every kind at once - the magazine counts scale
+		with rank via the separate operations below rather than by duplicating the whole extension.
 	-->
 	<Operation Class="PatchOperationAddModExtension">
-		<xpath>Defs/PawnKindDef[defName="DMST_Magier_Adept" or defName="DMST_Taktikmagier" or defName="DMST_Magier_Veteran"]</xpath>
+		<xpath>Defs/PawnKindDef[defName="DMST_Magier_Adept" or defName="DMST_Taktikmagier" or defName="DMST_Magier_Veteran" or defName="DMST_Magier_Delinquent"]</xpath>
 		<value>
 			<li Class="CombatExtended.LoadoutPropertiesExtension">
 				<primaryMagazineCount>

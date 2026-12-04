@@ -51,4 +51,10 @@
 	<DMST_CamouflageOverheatedDesc>Overheated: the camouflage stays down until neural heat falls below {0} of the limit.</DMST_CamouflageOverheatedDesc>
 	<DMST_CamouflageHeatDesc>Other clothing on the torso makes hiding build up {0} neural heat per second. The camouflage fails at {1} of the limit.</DMST_CamouflageHeatDesc>
 
+	<!-- Fleet missions (the "Canary Squad" scenario). Summary: {FLEET} = the fleet faction's label, {MIN}/{MAX} = days between missions, {DECLINED}/{FAILED} = goodwill lost. Terms and letter: {FLEET} = the fleet faction, {QUEST} = the mission's name -->
+	<DMST_FleetMissionsSummary>Every {MIN}-{MAX} days the {FLEET} assign a mission, as long as they are not hostile and no earlier mission is still outstanding. Declining a mission costs {DECLINED} goodwill with them; failing an accepted one costs {FAILED}.</DMST_FleetMissionsSummary>
+	<DMST_FleetMissionTerms>Fleet orders: declining this mission costs {DECLINED} goodwill with {FLEET_name}, and failing it once accepted costs {FAILED}. Dismissing the offer or letting it lapse counts as declining.</DMST_FleetMissionTerms>
+	<DMST_FleetMissionLetterLabel>Fleet orders: {QUEST}</DMST_FleetMissionLetterLabel>
+	<DMST_FleetMissionLetterText>{FLEET_name} has sent down new orders: {QUEST}.</DMST_FleetMissionLetterText>
+
 </LanguageData>

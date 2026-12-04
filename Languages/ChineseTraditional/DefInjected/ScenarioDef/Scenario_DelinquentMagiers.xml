@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+	<DMST_Scenario_Delinquents.label>金絲雀小隊</DMST_Scenario_Delinquents.label>
+	<DMST_Scenario_Delinquents.description>作為調查當地超凡跡象的靈能小組，三名戰術軍術士被下放到地面執行長期任務。只攜帶了基本裝備及補給。殖民艦隊給予了最大程度的自由，但就是不能太過直白的展露出太多直接的關聯。</DMST_Scenario_Delinquents.description>
+
+	<DMST_Scenario_Delinquents.scenario.name>金絲雀小隊</DMST_Scenario_Delinquents.scenario.name>
+	<DMST_Scenario_Delinquents.scenario.summary>三名軍術士受命前往殖民世界地表進行自由偵察活動。艦隊會定期下達任務，但除此之外沒有太多的限制。</DMST_Scenario_Delinquents.scenario.summary>
+	<DMST_Scenario_Delinquents.scenario.description></DMST_Scenario_Delinquents.scenario.description>
+
+	<DMST_Scenario_Delinquents.scenario.parts.GameStartDialog.text>小隊中的所有人自出生以來都從沒有見過如此廣袤的天地。\n\n即使在來到地面前已經在教室裡接受了半年的基本科普課程，但行星的地面是如此的不同，以至於剛抵達時還有人在下意識的在天邊尋找著殖民衛星筒的艙壁試圖確認方位。\n這裡的天際不見地面懸於頭頂，天氣忠於混沌的規律，繁茂的生命肆意蔓延。\n\n而威脅，也潛伏於每一處角落。</DMST_Scenario_Delinquents.scenario.parts.GameStartDialog.text>
+
+</LanguageData>

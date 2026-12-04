@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!--
+    Canary Squad (DMST_Scenario_Delinquents): MobileDragoon's "The Veteran" (DMSMD_Scenario) with three
+    magiers in place of the veteran pilot.
+
+      - Three DMST_Magier_Delinquent, generated in full magier kit with a broom in hand (the player cannot
+        make brooms before the class II sealed file).
+      - The research for the simple magier gear: the helmet and cloak are FlakArmor recipes at DMS's
+        machinery printer, which needs DMS_MechBasis and DMS_Autofacturer. Starting research finishes
+        prerequisites too (ResearchManager.FinishProject).
+      - Allied to the fleet, as the veteran is.
+      - Fleet missions (DMST_FleetMissions below) every 7-15 days.
+      - No deviant questline: DMS's deviant refuge quest is disabled. The fleet does not let its own
+        people shelter its deserters.
+  -->
+  <ScenarioDef ParentName="ScenarioBase">
+    <defName>DMST_Scenario_Delinquents</defName>
+    <label>Canary Squad</label>
+    <description>As a psychic team investigating local signs of the extraordinary, three tactical magiers are sent down to the surface on a long-term mission, with only basic equipment and supplies. The Colonization Forces give them all the freedom they can; the one thing they must not do is make their ties to the fleet too plain.</description>
+    <scenario>
+      <name>Canary Squad</name>
+      <summary>Three magiers are ordered down to the surface of a colony world to scout as they see fit. The fleet sends missions regularly, but otherwise sets them few limits.</summary>
+      <description></description>
+      <playerFaction>
+        <def>PlayerFaction</def>
+        <factionDef>PlayerColony</factionDef>
+      </playerFaction>
+      <parts>
+        <li Class="ScenPart_ConfigPage_ConfigureStartingPawns_KindDefs">
+          <def>ConfigPage_ConfigureStartingPawns</def>
+          <summarized>true</summarized>
+          <pawnChoiceCount>3</pawnChoiceCount>
+          <leftBehindPawnKind>DMS_Soldier</leftBehindPawnKind>
+          <kindCounts>
+            <li>
+              <kindDef>DMST_Magier_Delinquent</kindDef>
+              <count>3</count>
+              <requiredAtStart>true</requiredAtStart>
+            </li>
+          </kindCounts>
+        </li>
+        <li Class="ScenPart_PlayerPawnsArriveMethod">
+          <def>PlayerPawnsArriveMethod</def>
+          <method>DropPods</method>
+        </li>
+
+        <!-- Supplies -->
+        <li Class="ScenPart_StartingThing_Defined">
+          <def>StartingThing_Defined</def>
+          <thingDef>MealSurvivalPack</thingDef>
+          <count>40</count>
+        </li>
+        <li Class="ScenPart_StartingThing_Defined">
+          <def>StartingThing_Defined</def>
+          <thingDef>MedicineIndustrial</thingDef>
+          <count>15</count>
+        </li>
+        <li Class="ScenPart_StartingThing_Defined">
+          <def>StartingThing_Defined</def>
+          <thingDef>DMST_Konzentrat</thingDef>
+          <count>10</count>
+        </li>
+        <li Class="ScenPart_StartingThing_Defined">
+          <def>StartingThing_Defined</def>
+          <thingDef>ComponentStamped</thingDef>
+          <count>25</count>
+        </li>
+        <li Class="ScenPart_StartingThing_Defined">
+          <def>StartingThing_Defined</def>
+          <thingDef>ComponentIndustrial</thingDef>
+          <count>20</count>
+        </li>
+        <!-- The machinery printer takes one; the rest are for the first sets of magier gear. -->
+        <li Class="ScenPart_StartingThing_Defined">
+          <def>StartingThing_Defined</def>
+          <thingDef>ComponentSpacer</thingDef>
+          <count>4</count>
+        </li>
+        <!-- No starting base, unlike the veteran: enough for the printer and a roof. -->
+        <li Class="ScenPart_StartingThing_Defined">
+          <def>StartingThing_Defined</def>
+          <thingDef>Steel</thingDef>
+          <count>450</count>
+        </li>
+        <li Class="ScenPart_StartingThing_Defined">
+          <def>StartingThing_Defined</def>
+          <thingDef>WoodLog</thingDef>
+          <count>300</count>
+        </li>
+
+        <li Class="ScenPart_DisableMapGen" MayRequire="Ludeon.RimWorld.Biotech">
+          <def>DisableExostriderRemains</def>
+        </li>
+
+        <!-- Magier helmet and cloak (and the tactical vest and power skeleton of their kit). -->
+        <li Class="ScenPart_StartingResearch">
+          <def>StartingResearch</def>
+          <project>FlakArmor</project>
+        </li>
+        <li Class="ScenPart_StartingResearch">
+          <def>StartingResearch</def>
+          <project>DMS_MechBasis</project>
+        </li>
+        <li Class="ScenPart_StartingResearch">
+          <def>StartingResearch</def>
+          <project>DMS_Autofacturer</project>
+        </li>
+
+        <li Class="ScenPart_ForcedHediff">
+          <def>ForcedHediff</def>
+          <chance>0.5</chance>
+          <context>PlayerStarter</context>
+          <hideOffMap>True</hideOffMap>
+          <hediff>CryptosleepSickness</hediff>
+          <severityRange>1~1</severityRange>
+        </li>
+
+        <!-- Allied to the fleet, as the veteran is. -->
+        <li Class="Fortified.Structures.ScenPart_ForcedFactionGoodwill">
+          <def>FFF_ForcedFactionGoodwill</def>
+          <factionDef>DMS_Army</factionDef>
+          <affectHiddenFactions>True</affectHiddenFactions>
+          <affectStartingGoodwill>True</affectStartingGoodwill>
+          <startingGoodwillRange>100~100</startingGoodwillRange>
+          <affectNaturalGoodwill>True</affectNaturalGoodwill>
+          <naturalGoodwillRange>56~63</naturalGoodwillRange>
+        </li>
+
+        <li Class="Militarmagier.ScenPart_FleetMissions">
+          <def>DMST_FleetMissions</def>
+        </li>
+
+        <!-- No deviant questline (DMS 1.7/Defs/Quests/DMS_DeviantRefuge.xml). -->
+        <li Class="ScenPart_DisableQuest">
+          <def>DisableQuest</def>
+          <questDef>DMS_DeviantRefuge</questDef>
+        </li>
+
+        <li Class="ScenPart_GameStartDialog">
+          <def>GameStartDialog</def>
+          <text>No one in the squad had ever, in all their lives, seen so vast a world.\n\nThey had sat through half a year of basic science classes before coming down, yet a planet's surface was so different that on arrival some of them still caught themselves scanning the horizon for the bulkheads of the colony cylinder, trying to get their bearings.\nHere no land hangs overhead in the sky, the weather keeps only to the laws of chaos, and life grows thick and unchecked wherever it pleases.\n\nAnd danger lies in wait in every corner.</text>
+          <closeSound>GameStartSting</closeSound>
+        </li>
+      </parts>
+    </scenario>
+  </ScenarioDef>
+
+  <!--
+    Fleet missions (Militarmagier.ScenPart_FleetMissions): a mission slot every 7-15 days, filled when the
+    fleet is not hostile and no earlier mission is still offered or under way. Declining (dismissing the
+    offer, or letting it lapse) and failing cost goodwill with the fleet.
+
+    The missions all come from the fleet. leaderAsks puts the fleet's leader in the slate as the asker,
+    for scripts that keep a preset asker: OpportunitySite_BanditCamp (vanilla QuestNode_GetPawn keeps a
+    qualifying one) and DMS_PirateAssemblyRaid (QuestNode_IsSet asker). DMS_ProcessDocumentQuest always
+    generates a fleet adjutant itself. Missions the colony's threat points cover come first; when none of
+    them can run, the least demanding one is given at its own minimum points, so a new colony (well under
+    the 300-500 points these need) still gets its orders - paperwork first.
+  -->
+  <ScenPartDef>
+    <defName>DMST_FleetMissions</defName>
+    <label>fleet missions</label>
+    <description>The fleet regularly assigns missions. Declining or failing them costs goodwill with the fleet.</description>
+    <category>Rule</category>
+    <scenPartClass>Militarmagier.ScenPart_FleetMissions</scenPartClass>
+    <maxUses>1</maxUses>
+    <selectionWeight>0</selectionWeight>
+    <canBeRandomlyAdded>false</canBeRandomlyAdded>
+    <modExtensions>
+      <li Class="Militarmagier.FleetMissionsExtension">
+        <fleetFaction>DMS_Army</fleetFaction>
+        <intervalDays>7~15</intervalDays>
+        <retryDays>1</retryDays>
+        <declinedGoodwill>-10</declinedGoodwill>
+        <failedGoodwill>-15</failedGoodwill>
+        <declinedEvent>DMST_FleetMissionDeclined</declinedEvent>
+        <failedEvent>DMST_FleetMissionFailed</failedEvent>
+        <missions>
+          <li>
+            <quest>DMST_FleetMission_Strike</quest>
+            <weight>1.5</weight>
+          </li>
+          <li>
+            <quest>OpportunitySite_BanditCamp</quest>
+            <weight>1</weight>
+          </li>
+          <li>
+            <quest>DMS_PirateAssemblyRaid</quest>
+            <weight>1</weight>
+          </li>
+          <li>
+            <quest>DMS_ProcessDocumentQuest</quest>
+            <weight>0.7</weight>
+            <leaderAsks>false</leaderAsks>
+          </li>
+        </missions>
+      </li>
+    </modExtensions>
+  </ScenPartDef>
+
+  <!-- Goodwill change reasons. -->
+  <HistoryEventDef>
+    <defName>DMST_FleetMissionDeclined</defName>
+    <label>declined a fleet mission</label>
+  </HistoryEventDef>
+
+  <HistoryEventDef>
+    <defName>DMST_FleetMissionFailed</defName>
+    <label>failed a fleet mission</label>
+  </HistoryEventDef>
+
+  <!--
+    Royalty's Mission_BanditCamp, ordered by the fleet (Militarmagier.QuestNode_Root_Mission_FleetStrike):
+    a fleet shuttle flies the squad to a bandit camp and back. Fleet missions only - rootSelectionWeight 0
+    keeps it out of the storyteller's random quests.
+  -->
+  <QuestScriptDef>
+    <defName>DMST_FleetMission_Strike</defName>
+    <rootSelectionWeight>0</rootSelectionWeight>
+    <rootMinPoints>350</rootMinPoints>
+    <expireDaysRange>4~6</expireDaysRange>
+    <affectedByPopulation>true</affectedByPopulation>
+    <everAcceptableInSpace>true</everAcceptableInSpace>
+    <successHistoryEvent>DMS_QuestSuccess_Military</successHistoryEvent>
+    <failedOrExpiredHistoryEvent>DMS_QuestFailed_Military</failedOrExpiredHistoryEvent>
+    <questNameRules>
+      <rulesStrings>
+        <li>questName->Operation [opName]</li>
+        <li>questName->[asker_nameDef]'s [strike]</li>
+
+        <li>opName->Broomstick</li>
+        <li>opName->Hailstone</li>
+        <li>opName->Nightjar</li>
+        <li>opName->Lantern</li>
+        <li>opName->Sickle</li>
+        <li>opName->Kestrel</li>
+        <li>opName->Cinder</li>
+        <li>opName->Gauntlet</li>
+
+        <li>strike->Strike</li>
+        <li>strike->Shuttle Strike</li>
+        <li>strike->Air Assault</li>
+      </rulesStrings>
+    </questNameRules>
+    <questDescriptionRules>
+      <rulesStrings>
+        <li>questDescription->Orders from [asker_nameFull], [asker_faction_leaderTitle] of [asker_faction_name].\n\n[enemiesLabel] have dug into a camp in our sector and are raiding the fleet's supply drops. The fleet is mounting a shuttle strike on the camp, which is held by [enemiesCount] [enemiesLabel], and it wants [soldiers] from us.\n\nA fleet shuttle will pick our people up, fly them to the camp and bring them home afterward. They will be fed and their wounds tended on the way.\n\nOnce the attack begins, every enemy and turret in the camp must be destroyed within [timeoutTicks_duration].</li>
+        <li>soldiers(requiredPawnCount>1)->[requiredPawnCount] fighters</li>
+        <li>soldiers(requiredPawnCount==1)->[requiredPawnCount] fighter</li>
+      </rulesStrings>
+    </questDescriptionRules>
+    <root Class="Militarmagier.QuestNode_Root_Mission_FleetStrike">
+      <fleetFaction>DMS_Army</fleetFaction>
+      <siteFactions>
+        <li>Pirate</li>
+        <li MayRequire="Ludeon.RimWorld.Biotech">PirateWaster</li>
+      </siteFactions>
+    </root>
+  </QuestScriptDef>
+
+</Defs>

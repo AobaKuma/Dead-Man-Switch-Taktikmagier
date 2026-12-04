@@ -211,4 +211,79 @@
     </modExtensions>
   </PawnKindDef>
 
+  <!--
+    Detached - the three starting magiers of the "Canary Squad" scenario (Scenario_DelinquentMagiers.xml;
+    the defName is from its first draft): tactical magiers on detached duty on the surface, whose ties to
+    the fleet must not show. The kit, psylink and spells are DMST_Taktikmagier's, with these differences:
+
+      - No royal title. DMS_OutlanderBase requires DMS_Reservist, and PawnGenerator gives a player
+        pawn's required title from a random royal faction (the player faction has none), which can be
+        the Empire. The empty titleRequired clears the inherited one: an empty node drops the parent's
+        text, and an empty def field loads as null. No fleet rank on show also suits the premise;
+        honor from fleet missions can still earn a title.
+      - The broom is her only weapon. The player cannot make brooms before the sealed file, so the
+        scenario's brooms come in the magiers' hands. weaponMoney only has to cover the broom's price.
+      - She keeps the whole kit. The base kind wants the helmet in plasteel and the vest in ceramics
+        (specificApparelRequirements), but the player colony only allows synthread apparel
+        (apparelStuffFilter), so without ignoreFactionApparelStuffRequirements the generator finds no
+        allowed helmet or vest and leaves both out. apparelIgnoreSeasons keeps a free warm layer from
+        taking their slots on a cold start tile (PawnApparelGenerator.GenerateStartingApparelFor), and
+        completeRequiredApparel adds the stealth mask, which the generator never gives together with the
+        helmet (see MagierKindExtension).
+      - Magier backstories only. A kind's backstoryCategories are pooled with the faction's filters, and
+        the player colony's filters would hand out random vanilla backstories (PawnBioAndNameGenerator.
+        GetBackstoryCategoryFiltersFor). backstoryFiltersOverride replaces both; the inherited
+        backstoryCategories are cleared, as a kind may not have both.
+
+    In no pawn group, so it never turns up among the fleet's raiders, guards or traders.
+  -->
+  <PawnKindDef ParentName="DMST_MagierBase">
+    <defName>DMST_Magier_Delinquent</defName>
+    <label>detached magier</label>
+    <titleRequired />
+    <ignoreFactionApparelStuffRequirements>true</ignoreFactionApparelStuffRequirements>
+    <apparelIgnoreSeasons>true</apparelIgnoreSeasons>
+    <backstoryCategories Inherit="False" />
+    <backstoryFiltersOverride>
+      <li>
+        <categories>
+          <li>DMST_Magier</li>
+          <li>FleetChild</li>
+        </categories>
+      </li>
+    </backstoryFiltersOverride>
+    <apparelRequired>
+      <li>DMS_Apparel_Gunlink</li>
+      <li>DMST_Apparel_MagierHelmet</li>
+      <li>DMS_Apparel_StealthMask</li>
+      <li>DMS_Apparel_PowerSkeleton</li>
+      <li>DMST_Apparel_MagierCloak</li>
+      <li>DMS_Apparel_TacticalVest</li>
+    </apparelRequired>
+    <weaponTags Inherit="False">
+      <li>DMST_MagierBroom</li>
+    </weaponTags>
+    <weaponMoney>99999~99999</weaponMoney>
+    <maxGenerationAge>26</maxGenerationAge>
+    <skills>
+      <li>
+        <skill>Shooting</skill>
+        <range>8~16</range>
+      </li>
+      <li>
+        <skill>Melee</skill>
+        <range>8~16</range>
+      </li>
+    </skills>
+    <modExtensions>
+      <li Class="Militarmagier.MagierKindExtension">
+        <psylinkLevel>4</psylinkLevel>
+        <spellLevelRange>1~4</spellLevelRange>
+        <spellCountRange>2~10</spellCountRange>
+        <!-- The stealth mask: the apparel generator never gives it together with the helmet. -->
+        <completeRequiredApparel>true</completeRequiredApparel>
+      </li>
+    </modExtensions>
+  </PawnKindDef>
+
 </Defs>

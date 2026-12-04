@@ -119,11 +119,14 @@
 		Level 0, so any psylink level casts it; only psycasters can wield the broom in the first place.
 		Neural heat is the only cost (a psycast with heat skips the psyfocus check).
 		NoPsytrainerExtension keeps vanilla from making a psytrainer for it.
+		Militarmagier.EquippablePsycast rather than PsycastBase's Psycast: the broom saves the ability it
+		grants, and a plain Psycast cannot be loaded back (.source/Militarmagier/EquippablePsycast.cs).
 	-->
 	<AbilityDef ParentName="PsycastBase">
 		<defName>DMST_BroomFlight</defName>
 		<label>broom flight</label>
 		<description>Overload the broom's repulsion sigils and let them carry the wielder through the air to a distant spot.</description>
+		<abilityClass>Militarmagier.EquippablePsycast</abilityClass>
 		<level>0</level>
 		<iconPath>Item/DMS_MageBroom</iconPath>
 		<cooldownTicksRange>1800</cooldownTicksRange>
@@ -156,72 +159,308 @@
 	</AbilityDef>
 
 	<!--
-		World flight takeoff and landing, on FFF's bases (FFF 1.6/Defs/Base_WorldFlight.xml). FFF's
-		default is a rocket's fire and smoke and drop pod sounds; the broom instead leaves a psychic glow
-		(FFF.WorldFlightEffectExtension), uses the longjump sounds of the broom flight psycast, and shrinks
-		the wielder as they climb away and grows them back as they come down.
+		World flight takeoff and landing (FFF 1.6/Defs/Base_WorldFlight.xml): the wielder rides the broom like
+		a witch. Militarmagier.BroomFlightLeaving / BroomFlightIncoming (.source/Militarmagier/BroomFlight.cs)
+		draw their own broom under them, side-on and facing the way they fly, with the shadow following along
+		the ground; the takeoff turns toward the destination's side of the world map, the landing comes in from
+		either side.
+
+		The path is the skyfaller curves, written for a rider facing east and mirrored for west: xPositionCurve
+		is cells along the ground (forward), zPositionCurve height, rotationCurve lean (positive = nose down;
+		rotatePawn passes it to the rider). speed 0 turns off vanilla's straight drop pod line. Curve x is the
+		skyfaller's TimeInAnimation; BroomRideExtension.riderFlecks are in the rider's frame (offset x forward,
+		velocityAngle 270 = backward), FFF's flecks are not.
+	-->
+
+	<!--
+		Takeoff, 310 ticks; x = ticks after kick-off / 220. Mount and float up to a hover (-90 to -25), crouch
+		forward and coil back (-25 to 0), kick off with a psychic shockwave, then swoop up and away, nose up,
+		trailing sparks, shrinking into the sky.
 	-->
 	<ThingDef ParentName="FFF_WorldFlightLeavingBase">
 		<defName>DMST_BroomFlightLeaving</defName>
 		<label>broom flier (leaving)</label>
+		<thingClass>Militarmagier.BroomFlightLeaving</thingClass>
 		<skyfaller>
+			<movementType>ConstantSpeed</movementType>
+			<speed>0</speed>
+			<ticksToImpactRange>
+				<min>-90</min>
+				<max>-90</max>
+			</ticksToImpactRange>
 			<anticipationSound>Longjump_Jump</anticipationSound>
+			<anticipationSoundTicks>0</anticipationSoundTicks>
 			<shadowSize>(0.8, 0.8)</shadowSize>
+			<xPositionCurve>
+				<points>
+					<li>(-0.41, 0)</li>
+					<li>(-0.07, 0)</li>
+					<li>(-0.036, -0.15)</li>
+					<li>(0, -0.15)</li>
+					<li>(0.068, 0.9)</li>
+					<li>(0.18, 3.2)</li>
+					<li>(0.36, 7.5)</li>
+					<li>(0.59, 13.5)</li>
+					<li>(1, 24)</li>
+				</points>
+			</xPositionCurve>
+			<zPositionCurve>
+				<points>
+					<li>(-0.41, 0)</li>
+					<li>(-0.27, 0.45)</li>
+					<li>(-0.11, 0.5)</li>
+					<li>(-0.036, 0.28)</li>
+					<li>(0, 0.28)</li>
+					<li>(0.068, 0.9)</li>
+					<li>(0.18, 2.4)</li>
+					<li>(0.36, 5.2)</li>
+					<li>(0.59, 8.6)</li>
+					<li>(1, 14)</li>
+				</points>
+			</zPositionCurve>
+			<rotationCurve>
+				<points>
+					<li>(-0.41, 0)</li>
+					<li>(-0.27, -6)</li>
+					<li>(-0.11, -3)</li>
+					<li>(-0.036, 12)</li>
+					<li>(0, 12)</li>
+					<li>(0.068, -25)</li>
+					<li>(0.18, -32)</li>
+					<li>(0.36, -30)</li>
+					<li>(1, -22)</li>
+				</points>
+			</rotationCurve>
 		</skyfaller>
 		<modExtensions>
 			<li Class="Fortified.WorldFlightEffectExtension">
 				<flecks>
+					<!-- A faint psychic glow around the rider the whole way. -->
 					<li>
 						<fleckDef>LightningGlow</fleckDef>
-						<interval>4</interval>
-						<scale>0.8~1.2</scale>
+						<interval>6</interval>
+						<scale>0.5~0.7</scale>
+						<timeRange>-1~1</timeRange>
+					</li>
+					<!-- Air stirring at their feet as the sigils lift them. -->
+					<li>
+						<fleckDef>AirPuff</fleckDef>
+						<interval>6</interval>
+						<atGround>true</atGround>
+						<timeRange>-0.41~-0.04</timeRange>
+						<scale>0.9~1.3</scale>
+						<velocityAngle>0~360</velocityAngle>
+						<velocitySpeed>0.3~0.6</velocitySpeed>
+					</li>
+					<!-- Kick-off, on the one tick at 0: a psychic shockwave and a ring of dust. -->
+					<li>
+						<fleckDef>PsycastAreaEffect</fleckDef>
+						<interval>1</interval>
+						<atGround>true</atGround>
+						<timeRange>0~0.004</timeRange>
 					</li>
 					<li>
 						<fleckDef>AirPuff</fleckDef>
-						<interval>10</interval>
+						<interval>1</interval>
+						<count>8</count>
 						<atGround>true</atGround>
-						<timeRange>-1~0.3</timeRange>
+						<timeRange>0~0.004</timeRange>
 						<scale>1.5~2</scale>
+						<velocityAngle>0~360</velocityAngle>
+						<velocitySpeed>1.5~2.5</velocitySpeed>
 					</li>
 				</flecks>
+				<rotatePawn>true</rotatePawn>
 				<pawnScaleCurve>
 					<points>
-						<li>(0, 1)</li>
-						<li>(1, 0.4)</li>
+						<li>(0.2, 1)</li>
+						<li>(1, 0.35)</li>
 					</points>
 				</pawnScaleCurve>
+			</li>
+			<li Class="Militarmagier.BroomRideExtension">
+				<bobCurve>
+					<points>
+						<li>(-0.36, 0)</li>
+						<li>(-0.27, 0.06)</li>
+						<li>(-0.07, 0.06)</li>
+						<li>(-0.036, 0)</li>
+					</points>
+				</bobCurve>
+				<riderFlecks>
+					<!-- While hovering, sparks drip from the sigils. -->
+					<li>
+						<fleckDef>MicroSparks</fleckDef>
+						<interval>7</interval>
+						<offset>(0.2, 0, -0.22)</offset>
+						<timeRange>-0.41~0</timeRange>
+						<scale>0.4~0.6</scale>
+						<velocityAngle>160~200</velocityAngle>
+						<velocitySpeed>0.2~0.4</velocitySpeed>
+						<color>(0.75, 0.9, 1)</color>
+					</li>
+					<!-- In flight, a trail of sparks and glow from the broom's tail. -->
+					<li>
+						<fleckDef>MicroSparksFast</fleckDef>
+						<interval>2</interval>
+						<offset>(-0.65, 0, -0.2)</offset>
+						<timeRange>0~1</timeRange>
+						<scale>0.5~0.8</scale>
+						<velocityAngle>250~290</velocityAngle>
+						<velocitySpeed>0.5~1</velocitySpeed>
+						<color>(0.75, 0.9, 1)</color>
+					</li>
+					<li>
+						<fleckDef>LightningGlow</fleckDef>
+						<interval>3</interval>
+						<offset>(-0.65, 0, -0.2)</offset>
+						<timeRange>0~1</timeRange>
+						<scale>0.35~0.5</scale>
+						<velocityAngle>260~280</velocityAngle>
+						<velocitySpeed>0.2~0.4</velocitySpeed>
+					</li>
+				</riderFlecks>
 			</li>
 		</modExtensions>
 	</ThingDef>
 
-	<!-- skyfaller Inherit="False" drops the base's drop pod fall whistle and impact thud. -->
+	<!--
+		Landing, 210 ticks; x = ticks since it appeared / 210. Dive in from behind, high and far, nose down
+		(0 to 0.55), flare nose up to brake with sparks spraying ahead (0.55 to 0.8), hover and settle while the
+		sigils blow the dust about (0.8 to 0.93), then hop down. skyfaller Inherit="False" drops the base's drop
+		pod fall whistle and impact thud.
+	-->
 	<ThingDef ParentName="FFF_WorldFlightIncomingBase">
 		<defName>DMST_BroomFlightIncoming</defName>
 		<label>broom flier (incoming)</label>
+		<thingClass>Militarmagier.BroomFlightIncoming</thingClass>
 		<skyfaller Inherit="False">
-			<movementType>Decelerate</movementType>
-			<speed>0.8</speed>
+			<movementType>ConstantSpeed</movementType>
+			<speed>0</speed>
+			<ticksToImpactRange>
+				<min>210</min>
+				<max>210</max>
+			</ticksToImpactRange>
 			<shadow>Things/Skyfaller/SkyfallerShadowDropPod</shadow>
 			<shadowSize>(0.8, 0.8)</shadowSize>
 			<impactSound>Longjump_Land</impactSound>
 			<motesPerCell>0</motesPerCell>
+			<xPositionCurve>
+				<points>
+					<li>(0, -20)</li>
+					<li>(0.3, -10.5)</li>
+					<li>(0.55, -3.6)</li>
+					<li>(0.72, -1)</li>
+					<li>(0.86, -0.15)</li>
+					<li>(1, 0)</li>
+				</points>
+			</xPositionCurve>
+			<zPositionCurve>
+				<points>
+					<li>(0, 11)</li>
+					<li>(0.3, 6.2)</li>
+					<li>(0.55, 2.4)</li>
+					<li>(0.72, 1)</li>
+					<li>(0.86, 0.55)</li>
+					<li>(0.93, 0.45)</li>
+					<li>(1, 0)</li>
+				</points>
+			</zPositionCurve>
+			<rotationCurve>
+				<points>
+					<li>(0, 18)</li>
+					<li>(0.5, 16)</li>
+					<li>(0.62, -8)</li>
+					<li>(0.72, -24)</li>
+					<li>(0.86, -8)</li>
+					<li>(0.93, 0)</li>
+				</points>
+			</rotationCurve>
 		</skyfaller>
 		<modExtensions>
 			<li Class="Fortified.WorldFlightEffectExtension">
 				<flecks>
 					<li>
 						<fleckDef>LightningGlow</fleckDef>
-						<interval>4</interval>
-						<scale>0.8~1.2</scale>
+						<interval>6</interval>
+						<scale>0.5~0.7</scale>
 					</li>
 				</flecks>
 				<vanillaImpactEffects>false</vanillaImpactEffects>
+				<rotatePawn>true</rotatePawn>
 				<pawnScaleCurve>
 					<points>
 						<li>(0, 0.4)</li>
-						<li>(1, 1)</li>
+						<li>(0.5, 1)</li>
 					</points>
 				</pawnScaleCurve>
+			</li>
+			<li Class="Militarmagier.BroomRideExtension">
+				<bobCurve>
+					<points>
+						<li>(0.8, 0)</li>
+						<li>(0.86, 0.05)</li>
+						<li>(0.93, 0.05)</li>
+						<li>(0.97, 0)</li>
+					</points>
+				</bobCurve>
+				<riderFlecks>
+					<!-- The dive: a trail of sparks and glow from the broom's tail. -->
+					<li>
+						<fleckDef>MicroSparksFast</fleckDef>
+						<interval>2</interval>
+						<offset>(-0.65, 0, -0.2)</offset>
+						<timeRange>0~0.62</timeRange>
+						<scale>0.5~0.8</scale>
+						<velocityAngle>250~290</velocityAngle>
+						<velocitySpeed>0.5~1</velocitySpeed>
+						<color>(0.75, 0.9, 1)</color>
+					</li>
+					<li>
+						<fleckDef>LightningGlow</fleckDef>
+						<interval>3</interval>
+						<offset>(-0.65, 0, -0.2)</offset>
+						<timeRange>0~0.6</timeRange>
+						<scale>0.35~0.5</scale>
+						<velocityAngle>260~280</velocityAngle>
+						<velocitySpeed>0.2~0.4</velocitySpeed>
+					</li>
+					<!-- The flare: the sigils brake, spraying sparks forward and down. -->
+					<li>
+						<fleckDef>MicroSparksFast</fleckDef>
+						<interval>1</interval>
+						<offset>(0.1, 0, -0.25)</offset>
+						<timeRange>0.6~0.8</timeRange>
+						<scale>0.5~0.8</scale>
+						<velocityAngle>115~160</velocityAngle>
+						<velocitySpeed>0.8~1.4</velocitySpeed>
+						<color>(0.75, 0.9, 1)</color>
+					</li>
+					<!-- The hover: downwash stirs the dust on the ground below. -->
+					<li>
+						<fleckDef>AirPuff</fleckDef>
+						<interval>5</interval>
+						<atGround>true</atGround>
+						<timeRange>0.75~1</timeRange>
+						<scale>0.9~1.3</scale>
+						<velocityAngle>0~360</velocityAngle>
+						<velocitySpeed>0.4~0.8</velocitySpeed>
+					</li>
+				</riderFlecks>
+				<!-- Stepping down: a soft psychic pulse and a puff of dust. -->
+				<touchdownFlecks>
+					<li>
+						<fleckDef>PsycastAreaEffect</fleckDef>
+						<scale>0.8~0.8</scale>
+					</li>
+					<li>
+						<fleckDef>AirPuff</fleckDef>
+						<count>6</count>
+						<scale>1.2~1.6</scale>
+						<velocityAngle>0~360</velocityAngle>
+						<velocitySpeed>1~1.8</velocitySpeed>
+					</li>
+				</touchdownFlecks>
 			</li>
 		</modExtensions>
 	</ThingDef>

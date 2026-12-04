@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+	<!-- [asker_nameDef] = 下令者（舰队的区域指挥官） -->
+	<DMST_FleetMission_Strike.questNameRules.rulesStrings>
+		<li>questName->[opName]行动</li>
+		<li>questName->[asker_nameDef]的[strike]</li>
+
+		<li>opName->扫帚柄</li>
+		<li>opName->冰雹</li>
+		<li>opName->夜鹰</li>
+		<li>opName->提灯</li>
+		<li>opName->镰刀</li>
+		<li>opName->红隼</li>
+		<li>opName->余烬</li>
+		<li>opName->铁手套</li>
+
+		<li>strike->突击</li>
+		<li>strike->穿梭机突击</li>
+		<li>strike->空降突击</li>
+	</DMST_FleetMission_Strike.questNameRules.rulesStrings>
+
+	<!-- [enemiesLabel] = 营地敌人的复数名称，[enemiesCount] = 人数，[soldiers] = 需派出的人数，[timeoutTicks_duration] = 时限 -->
+	<DMST_FleetMission_Strike.questDescriptionRules.rulesStrings>
+		<li>questDescription->来自[asker_faction_name][asker_faction_leaderTitle][asker_nameFull]的命令。\n\n一群[enemiesLabel]在我们的区域扎营，不断袭扰舰队的补给空投。舰队正筹划以穿梭机突袭这座由[enemiesCount]名[enemiesLabel]把守的营地，舰队要求我们派出[soldiers]。\n\n舰队穿梭机会接送我们的人前往营地，并在事后带回。途中会提供食物与医疗照护。\n\n攻击开始后，必须在[timeoutTicks_duration]内消灭营地中所有敌人与炮塔。</li>
+		<li>soldiers->[requiredPawnCount]名战斗人员</li>
+	</DMST_FleetMission_Strike.questDescriptionRules.rulesStrings>
+
+</LanguageData>
