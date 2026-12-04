@@ -31,6 +31,7 @@
       <li>A_AR_LongRifle</li>
     </weaponTags>
     <immuneToTraps>true</immuneToTraps>
+    <!-- Free magiers only: Militarmagier.Patch_Pawn_CanOpenAnyDoor takes it away from a prisoner. -->
     <canOpenAnyDoor>true</canOpenAnyDoor>
     <aiAvoidCover>false</aiAvoidCover>
     <humanPregnancyChance>0.45</humanPregnancyChance>

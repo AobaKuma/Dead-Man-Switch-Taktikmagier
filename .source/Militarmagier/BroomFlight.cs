@@ -32,6 +32,12 @@ namespace Militarmagier
         public int bobPeriodTicks = 40;
 
         /// <summary>
+        /// How opaque the rider, their broom and their shadow are, 0 to 1, over TimeInAnimation: the takeoff
+        /// fades out into the sky and the landing fades in from it. Null = always opaque.
+        /// </summary>
+        public SimpleCurve alphaCurve;
+
+        /// <summary>
         /// The shadow follows the rider along the ground, growing and fading with height the way a vanilla drop
         /// pod's does with ticksToImpact. This many ticks per cell of height.
         /// </summary>
@@ -69,16 +75,83 @@ namespace Militarmagier
         }
     }
 
-    /// <summary>FFF's flight fleck plus a tint.</summary>
+    /// <summary>FFF's flight fleck plus a tint, a scatter and the rider's fade.</summary>
     public class BroomRideFleck : WorldFlightFleck
     {
+        /// <summary>Tint; its alpha works too.</summary>
         public Color color = Color.white;
+
+        /// <summary>Scatter each fleck this far (cells) around its offset.</summary>
+        public float spawnRadius;
+
+        /// <summary>Fade with the rider (<see cref="BroomRideExtension.alphaCurve"/>). Not for atGround flecks.</summary>
+        public bool fadeWithRider = true;
+    }
+
+    /// <summary>
+    /// A skyfaller carrying a broom rider who fades in or out. <see cref="Patch_PawnRenderTree_Draw"/> looks
+    /// for one up the rider's holder chain.
+    /// </summary>
+    internal interface IBroomRiderFade
+    {
+        /// <summary>0 = invisible, 1 = fully drawn.</summary>
+        float RiderAlpha { get; }
+    }
+
+    /// <summary>See-through drawing for the broom flight's fade.</summary>
+    internal static class BroomFade
+    {
+        private static readonly Dictionary<Material, Material> transparentMats = new Dictionary<Material, Material>();
+
+        /// <summary>
+        /// A copy of <paramref name="baseMat"/> on the transparent shader, so its colour's alpha shows: pawn and
+        /// weapon materials are cutout, which ignores it. Main thread only, as it may create the material.
+        /// </summary>
+        public static Material Transparent(Material baseMat)
+        {
+            if (!transparentMats.TryGetValue(baseMat, out Material mat))
+            {
+                mat = new Material(baseMat)
+                {
+                    name = baseMat.name + "_BroomFade",
+                    shader = ShaderDatabase.Transparent,
+                };
+                transparentMats.Add(baseMat, mat);
+            }
+            return mat;
+        }
+
+        /// <summary>The rider's opacity, for an unspawned pawn riding a broom flight; false for anyone else.</summary>
+        public static bool TryGetRiderAlpha(Pawn pawn, out float alpha)
+        {
+            alpha = 1f;
+            if (pawn == null || pawn.Spawned)
+            {
+                return false;
+            }
+            // Leaving: skyfaller > ActiveTransporter > its contents > pawn. Landing: the skyfaller holds it directly.
+            IThingHolder holder = pawn.ParentHolder;
+            for (int depth = 0; depth < 4 && holder != null; depth++)
+            {
+                if (holder is IBroomRiderFade fade)
+                {
+                    alpha = fade.RiderAlpha;
+                    return true;
+                }
+                holder = holder.ParentHolder;
+            }
+            return false;
+        }
     }
 
     /// <summary>The broom-riding half of a broom flight skyfaller, shared by the takeoff and the landing.</summary>
+    [StaticConstructorOnStartup]
     internal class BroomRide
     {
         private static readonly BroomRideExtension Default = new BroomRideExtension();
+
+        private static readonly MaterialPropertyBlock broomBlock = new MaterialPropertyBlock();
+        private static readonly MaterialPropertyBlock shadowBlock = new MaterialPropertyBlock();
 
         // Pawn render layers: the body is 0. Behind it, but in front of what vanilla puts at -10; in front, where
         // vanilla draws a carried weapon.
@@ -117,6 +190,12 @@ namespace Militarmagier
             }
         }
 
+        public float Alpha(float timeInAnimation)
+        {
+            SimpleCurve curve = Ext.alphaCurve;
+            return curve == null ? 1f : Mathf.Clamp01(curve.Evaluate(timeInAnimation));
+        }
+
         /// <summary>Mirrors the curves' offset and lean for a rider facing west, and adds the hover bob.</summary>
         public void Adjust(float startX, ref Vector3 drawLoc, ref float extraRotation, float timeInAnimation)
         {
@@ -141,6 +220,11 @@ namespace Militarmagier
             return pos;
         }
 
+        /// <summary>
+        /// Vanilla's drop pod shadow (Skyfaller.DrawDropSpotShadow) under the rider: larger and fainter the
+        /// higher they are, gone above 200 / <see cref="BroomRideExtension.shadowTicksPerCell"/> cells, and
+        /// fading with the rider.
+        /// </summary>
         public void DrawShadow(Material material, float timeInAnimation)
         {
             if (material == null)
@@ -148,25 +232,36 @@ namespace Militarmagier
                 return;
             }
             float height = owner.def.skyfaller.zPositionCurve?.Evaluate(timeInAnimation) ?? 0f;
-            int ticks = Mathf.RoundToInt(Mathf.Max(0f, height) * Ext.shadowTicksPerCell);
-            Skyfaller.DrawDropSpotShadow(GroundPos(timeInAnimation), Rot4.North, material, owner.def.skyfaller.shadowSize, ticks);
+            float ticks = Mathf.Max(0f, height) * Ext.shadowTicksPerCell;
+            float alpha = Mathf.InverseLerp(200f, 150f, ticks) * Alpha(timeInAnimation);
+            if (alpha <= 0f)
+            {
+                return;
+            }
+            Vector3 pos = GroundPos(timeInAnimation);
+            pos.y = AltitudeLayer.Shadows.AltitudeFor();
+            float size = 1f + ticks / 100f;
+            Vector2 shadowSize = owner.def.skyfaller.shadowSize;
+            Matrix4x4 matrix = Matrix4x4.TRS(pos, Quaternion.identity, new Vector3(size * shadowSize.x, 1f, size * shadowSize.y));
+            shadowBlock.SetColor(ShaderPropertyIDs.Color, new Color(1f, 1f, 1f, alpha));
+            Graphics.DrawMesh(MeshPool.plane10Back, matrix, material, 0, null, 0, shadowBlock);
         }
 
         /// <summary>
         /// Draws the rider's own broom (their primary, so its style shows) under them at the weapon's own
-        /// drawSize, as vanilla draws it aimed, leaned with the rider and shrunk only as the rider shrinks. A
-        /// despawned pawn has no job, so vanilla never draws their weapon in flight.
+        /// drawSize, as vanilla draws it aimed, leaned and faded with the rider. A despawned pawn has no job,
+        /// so vanilla never draws their weapon in flight.
         /// </summary>
-        public void DrawBroom(Vector3 riderPos, float lean, float scale)
+        public void DrawBroom(Vector3 riderPos, float lean, float alpha)
         {
             Thing broom = Rider?.equipment?.Primary;
-            if (broom == null)
+            if (broom == null || alpha <= 0f)
             {
                 return;
             }
             BroomRideExtension e = Ext;
             float sign = Sign;
-            Vector3 pos = riderPos + new Vector3(e.broomOffset.x * sign, 0f, e.broomOffset.z).RotatedBy(lean) * scale;
+            Vector3 pos = riderPos + new Vector3(e.broomOffset.x * sign, 0f, e.broomOffset.z).RotatedBy(lean);
             pos.y += PawnRenderUtility.AltitudeForLayer(e.broomBehindRider ? LayerBehindRider : LayerBeforeRider);
             // The same mesh, angle, material and size vanilla uses to aim a weapon east or west
             // (PawnRenderUtility.DrawEquipmentAiming), so the muzzle points the way the rider faces like a broom handle.
@@ -176,11 +271,19 @@ namespace Militarmagier
                 : graphic.MatSingleFor(broom);
             Mesh mesh = sign > 0f ? MeshPool.plane10 : MeshPool.plane10Flip;
             float angle = broom.def.equippedAngleOffset * sign + lean;
-            Matrix4x4 matrix = Matrix4x4.TRS(pos, Quaternion.AngleAxis(angle, Vector3.up), new Vector3(graphic.drawSize.x * scale, 1f, graphic.drawSize.y * scale));
-            Graphics.DrawMesh(mesh, matrix, material, 0);
+            Matrix4x4 matrix = Matrix4x4.TRS(pos, Quaternion.AngleAxis(angle, Vector3.up), new Vector3(graphic.drawSize.x, 1f, graphic.drawSize.y));
+            if (alpha >= 1f)
+            {
+                Graphics.DrawMesh(mesh, matrix, material, 0);
+                return;
+            }
+            Color color = material.color;
+            color.a *= alpha;
+            broomBlock.SetColor(ShaderPropertyIDs.Color, color);
+            Graphics.DrawMesh(mesh, matrix, BroomFade.Transparent(material), 0, null, 0, broomBlock);
         }
 
-        public void Tick(Vector3 riderPos, float lean, float scale, float timeInAnimation)
+        public void Tick(Vector3 riderPos, float lean, float timeInAnimation)
         {
             List<BroomRideFleck> flecks = Ext.riderFlecks;
             Map map = owner.Map;
@@ -189,6 +292,7 @@ namespace Militarmagier
                 return;
             }
             float sign = Sign;
+            float alpha = Alpha(timeInAnimation);
             for (int i = 0; i < flecks.Count; i++)
             {
                 BroomRideFleck fleck = flecks[i];
@@ -197,18 +301,24 @@ namespace Militarmagier
                     continue;
                 }
                 Vector3 offset = new Vector3(fleck.offset.x * sign, 0f, fleck.offset.z);
-                Vector3 pos;
                 if (fleck.atGround)
                 {
-                    pos = GroundPos(timeInAnimation) + offset;
+                    Vector3 ground = GroundPos(timeInAnimation) + offset;
+                    for (int n = 0; n < fleck.count; n++)
+                    {
+                        Throw(fleck, ground, map, sign, 0f, 1f);
+                    }
+                    continue;
                 }
-                else
+                float fleckAlpha = fleck.fadeWithRider ? alpha : 1f;
+                if (fleckAlpha <= 0f)
                 {
-                    pos = riderPos + offset.RotatedBy(lean) * scale;
+                    continue;
                 }
+                Vector3 pos = riderPos + offset.RotatedBy(lean);
                 for (int n = 0; n < fleck.count; n++)
                 {
-                    Throw(fleck, pos, map, sign, fleck.atGround ? 0f : lean, fleck.atGround ? 1f : scale);
+                    Throw(fleck, pos, map, sign, lean, fleckAlpha);
                 }
             }
         }
@@ -238,18 +348,24 @@ namespace Militarmagier
         }
 
         // Angles are clockwise from north, so mirroring east to west negates them.
-        private static void Throw(BroomRideFleck fleck, Vector3 pos, Map map, float sign, float lean, float scale)
+        private static void Throw(BroomRideFleck fleck, Vector3 pos, Map map, float sign, float lean, float alpha)
         {
+            if (fleck.spawnRadius > 0f)
+            {
+                pos += Rand.InsideUnitCircleVec3 * fleck.spawnRadius;
+            }
             if (!pos.ShouldSpawnMotesAt(map))
             {
                 return;
             }
-            FleckCreationData data = FleckMaker.GetDataStatic(pos, map, fleck.fleckDef, fleck.scale.RandomInRange * scale);
+            FleckCreationData data = FleckMaker.GetDataStatic(pos, map, fleck.fleckDef, fleck.scale.RandomInRange);
             data.rotation = fleck.rotation.RandomInRange * sign + lean;
             data.rotationRate = fleck.rotationRate.RandomInRange * sign;
             data.velocityAngle = fleck.velocityAngle.RandomInRange * sign + lean;
-            data.velocitySpeed = fleck.velocitySpeed.RandomInRange * scale;
-            data.instanceColor = fleck.color;
+            data.velocitySpeed = fleck.velocitySpeed.RandomInRange;
+            Color color = fleck.color;
+            color.a *= alpha;
+            data.instanceColor = color;
             map.flecks.CreateFleck(data);
         }
 
@@ -280,14 +396,16 @@ namespace Militarmagier
     }
 
     /// <summary>
-    /// Broom takeoff: the rider turns toward the destination's side of the world map (east or west), and
-    /// flies the skyfaller's curves on their broom. See <see cref="BroomRideExtension"/>.
+    /// Broom takeoff: the rider turns toward the destination's side of the world map (east or west), flies
+    /// the skyfaller's curves on their broom and fades into the sky. See <see cref="BroomRideExtension"/>.
     /// </summary>
-    public class BroomFlightLeaving : WorldFlightLeaving
+    public class BroomFlightLeaving : WorldFlightLeaving, IBroomRiderFade
     {
         private BroomRide ride;
 
         private BroomRide Ride => ride ??= new BroomRide(this);
+
+        float IBroomRiderFade.RiderAlpha => Ride.Alpha(TimeInAnimation);
 
         public override void SpawnSetup(Map map, bool respawningAfterLoad)
         {
@@ -321,8 +439,8 @@ namespace Militarmagier
             base.DrawAt(drawLoc, flip);
             if (Ride.Rider != null)
             {
-                RiderPose(drawLoc, out Vector3 pos, out float lean, out float scale);
-                Ride.DrawBroom(pos, lean, scale);
+                RiderPose(drawLoc, out Vector3 pos, out float lean);
+                Ride.DrawBroom(pos, lean, Ride.Alpha(TimeInAnimation));
             }
         }
 
@@ -330,20 +448,19 @@ namespace Militarmagier
         {
             if (Spawned && Ride.Rider != null)
             {
-                RiderPose(DrawPos, out Vector3 pos, out float lean, out float scale);
-                Ride.Tick(pos, lean, scale, TimeInAnimation);
+                RiderPose(DrawPos, out Vector3 pos, out float lean);
+                Ride.Tick(pos, lean, TimeInAnimation);
             }
             base.Tick();
         }
 
-        private void RiderPose(Vector3 drawLoc, out Vector3 pos, out float lean, out float scale)
+        private void RiderPose(Vector3 drawLoc, out Vector3 pos, out float lean)
         {
             pos = drawLoc;
             GetDrawPositionAndRotation(ref pos, out _);
-            if (!TryGetPawnTransform(out lean, out scale))
+            if (!TryGetPawnTransform(out lean, out _))
             {
                 lean = 0f;
-                scale = 1f;
             }
         }
 
@@ -368,14 +485,16 @@ namespace Militarmagier
     }
 
     /// <summary>
-    /// Broom landing: the rider glides in from one side on their broom, flares to brake, and hops down. See
-    /// <see cref="BroomRideExtension"/>.
+    /// Broom landing: the rider fades in from the sky, glides in from one side on their broom, flares to
+    /// brake, and hops down. See <see cref="BroomRideExtension"/>.
     /// </summary>
-    public class BroomFlightIncoming : WorldFlightIncoming
+    public class BroomFlightIncoming : WorldFlightIncoming, IBroomRiderFade
     {
         private BroomRide ride;
 
         private BroomRide Ride => ride ??= new BroomRide(this);
+
+        float IBroomRiderFade.RiderAlpha => Ride.Alpha(TimeInAnimation);
 
         public override void SpawnSetup(Map map, bool respawningAfterLoad)
         {
@@ -409,8 +528,8 @@ namespace Militarmagier
             base.DrawAt(drawLoc, flip);
             if (Ride.Rider != null)
             {
-                RiderPose(drawLoc, out Vector3 pos, out float lean, out float scale);
-                Ride.DrawBroom(pos, lean, scale);
+                RiderPose(drawLoc, out Vector3 pos, out float lean);
+                Ride.DrawBroom(pos, lean, Ride.Alpha(TimeInAnimation));
             }
         }
 
@@ -418,8 +537,8 @@ namespace Militarmagier
         {
             if (Spawned && Ride.Rider != null)
             {
-                RiderPose(DrawPos, out Vector3 pos, out float lean, out float scale);
-                Ride.Tick(pos, lean, scale, TimeInAnimation);
+                RiderPose(DrawPos, out Vector3 pos, out float lean);
+                Ride.Tick(pos, lean, TimeInAnimation);
             }
             base.Tick();
         }
@@ -430,14 +549,13 @@ namespace Militarmagier
             base.Impact();
         }
 
-        private void RiderPose(Vector3 drawLoc, out Vector3 pos, out float lean, out float scale)
+        private void RiderPose(Vector3 drawLoc, out Vector3 pos, out float lean)
         {
             pos = drawLoc;
             GetDrawPositionAndRotation(ref pos, out _);
-            if (!TryGetPawnTransform(out lean, out scale))
+            if (!TryGetPawnTransform(out lean, out _))
             {
                 lean = 0f;
-                scale = 1f;
             }
         }
     }

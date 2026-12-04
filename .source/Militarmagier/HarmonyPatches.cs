@@ -200,4 +200,101 @@ namespace Militarmagier
             }
         }
     }
+
+    /// <summary>
+    /// The magier kinds' canOpenAnyDoor (Pawnkind_Magier.xml) is for a free magier, not a captured one.
+    /// A pawn keeps their kind when taken prisoner, and Building_Door.PawnCanOpen asks CanOpenAnyDoor
+    /// before any faction or prisoner rule, so without this a captured magier walks through every door
+    /// in the colony. A prisoner still gets the other ways vanilla grants it, such as a prison break.
+    /// </summary>
+    [HarmonyPatch(typeof(Pawn), nameof(Pawn.CanOpenAnyDoor), MethodType.Getter)]
+    public static class Patch_Pawn_CanOpenAnyDoor
+    {
+        public static void Postfix(Pawn __instance, ref bool __result)
+        {
+            if (!__result || !__instance.IsPrisoner || __instance.kindDef?.canOpenAnyDoor != true)
+            {
+                return;
+            }
+            Verse.AI.Group.Lord lord = Verse.AI.Group.LordUtility.GetLord(__instance);
+            __result = WildManUtility.WildManShouldReachOutsideNow(__instance)
+                || (lord?.LordJob != null && lord.LordJob.CanOpenAnyDoor(__instance))
+                || (__instance.IsMutant && __instance.mutant.Def.canOpenAnyDoor);
+        }
+    }
+
+    /// <summary>
+    /// A broom flight rider fades in and out (<see cref="BroomRideExtension.alphaCurve"/>). Pawn materials are
+    /// cutout, which ignores alpha, so while the rider is see-through this draws them with transparent copies
+    /// of their materials and the alpha in the tint, which every node's colour is multiplied by. Otherwise it
+    /// is vanilla's PawnRenderTree.Draw; keep it in step if that changes.
+    ///
+    /// An invisible rider (a magier hidden by her cloak) is drawn with vanilla's distortion material, which
+    /// already blends by the tint's alpha - vanilla's own invisibility fade works that way - so it is kept
+    /// and only the alpha is scaled.
+    ///
+    /// On the main thread, unlike the parallel pre-render, so the copies can be made here. Portraits and the
+    /// render cache draw immediately (DrawNow) and are left alone. Zoomed out, a humanlike is drawn from the
+    /// render cache instead of this, so <see cref="Patch_PawnRenderer_ParallelGetPreRenderResults"/> turns
+    /// the cache off for a fading rider.
+    /// </summary>
+    [HarmonyPatch(typeof(PawnRenderTree), nameof(PawnRenderTree.Draw))]
+    public static class Patch_PawnRenderTree_Draw
+    {
+        public static bool Prefix(PawnRenderTree __instance, PawnDrawParms parms, List<PawnGraphicDrawRequest> ___drawRequests)
+        {
+            if (parms.DrawNow
+                || !BroomFade.TryGetRiderAlpha(parms.pawn, out float alpha)
+                || alpha >= 1f
+                || !__instance.Resolved)
+            {
+                return true;
+            }
+            if (alpha <= 0f)
+            {
+                return false;
+            }
+
+            parms.tint.a *= alpha;
+            for (int i = 0; i < ___drawRequests.Count; i++)
+            {
+                PawnGraphicDrawRequest request = ___drawRequests[i];
+                PawnRenderNode node = request.node;
+                if (request.material != null)
+                {
+                    UnityEngine.Material material = request.material.shader == ShaderDatabase.Invisible
+                        ? request.material
+                        : BroomFade.Transparent(request.material);
+                    node.Worker.PreDraw(node, material, parms);
+                    UnityEngine.MaterialPropertyBlock block = node.Worker.GetMaterialPropertyBlock(node, material, parms);
+                    foreach (PawnRenderSubWorker subWorker in node.Props.SubWorkers)
+                    {
+                        subWorker.EditMaterialPropertyBlock(node, material, parms, ref block);
+                    }
+                    GenDraw.DrawMeshNowOrLater(request.mesh, request.preDrawnComputedMatrix, material, false, block);
+                    block.Clear();
+                }
+                node.Worker.PostDraw(node, parms, request.mesh, request.preDrawnComputedMatrix);
+            }
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Zoomed out, vanilla draws a humanlike from its cached atlas frame, opaque and without
+    /// PawnRenderTree.Draw. While a broom rider is see-through, render them live instead so
+    /// <see cref="Patch_PawnRenderTree_Draw"/> can fade them. FFF does the same while it turns the rider
+    /// (rotatePawn); this keeps the fade working without it. Runs in the parallel pre-render: only reads.
+    /// </summary>
+    [HarmonyPatch(typeof(PawnRenderer), "ParallelGetPreRenderResults")]
+    public static class Patch_PawnRenderer_ParallelGetPreRenderResults
+    {
+        public static void Prefix(Pawn ___pawn, ref bool disableCache)
+        {
+            if (!disableCache && BroomFade.TryGetRiderAlpha(___pawn, out float alpha) && alpha < 1f)
+            {
+                disableCache = true;
+            }
+        }
+    }
 }

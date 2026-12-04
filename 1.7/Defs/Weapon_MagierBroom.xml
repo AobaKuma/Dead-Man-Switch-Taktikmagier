@@ -163,19 +163,21 @@
 		a witch. Militarmagier.BroomFlightLeaving / BroomFlightIncoming (.source/Militarmagier/BroomFlight.cs)
 		draw their own broom under them, side-on and facing the way they fly, with the shadow following along
 		the ground; the takeoff turns toward the destination's side of the world map, the landing comes in from
-		either side.
+		either side. Instead of shrinking into the distance, the rider fades out into the sky and back in from it
+		(alphaCurve; the broom, the shadow and the rider's flecks fade with them).
 
 		The path is the skyfaller curves, written for a rider facing east and mirrored for west: xPositionCurve
 		is cells along the ground (forward), zPositionCurve height, rotationCurve lean (positive = nose down;
 		rotatePawn passes it to the rider). speed 0 turns off vanilla's straight drop pod line. Curve x is the
-		skyfaller's TimeInAnimation; BroomRideExtension.riderFlecks are in the rider's frame (offset x forward,
-		velocityAngle 270 = backward), FFF's flecks are not.
+		skyfaller's TimeInAnimation. All flecks are BroomRideExtension's, in the rider's frame (offset x forward,
+		velocityAngle 270 = backward); FFF's own list is left empty, as it would otherwise add a jet's exhaust.
+		The DMST_Broom* flecks are in Fleck_BroomFlight.xml.
 	-->
 
 	<!--
 		Takeoff, 310 ticks; x = ticks after kick-off / 220. Mount and float up to a hover (-90 to -25), crouch
 		forward and coil back (-25 to 0), kick off with a psychic shockwave, then swoop up and away, nose up,
-		trailing sparks, shrinking into the sky.
+		on a comet tail, and melt into the sky in a scatter of twinkles (0.3 to 0.75).
 	-->
 	<ThingDef ParentName="FFF_WorldFlightLeavingBase">
 		<defName>DMST_BroomFlightLeaving</defName>
@@ -234,15 +236,44 @@
 		</skyfaller>
 		<modExtensions>
 			<li Class="Fortified.WorldFlightEffectExtension">
-				<flecks>
-					<!-- A faint psychic glow around the rider the whole way. -->
+				<flecks />
+				<rotatePawn>true</rotatePawn>
+			</li>
+			<li Class="Militarmagier.BroomRideExtension">
+				<bobCurve>
+					<points>
+						<li>(-0.36, 0)</li>
+						<li>(-0.27, 0.06)</li>
+						<li>(-0.07, 0.06)</li>
+						<li>(-0.036, 0)</li>
+					</points>
+				</bobCurve>
+				<alphaCurve>
+					<points>
+						<li>(0.3, 1)</li>
+						<li>(0.75, 0)</li>
+					</points>
+				</alphaCurve>
+				<riderFlecks>
+					<!-- Mounting and hovering: a soft glow around the rider, glitter dripping from the sigils, their downwash on the ground. -->
 					<li>
 						<fleckDef>LightningGlow</fleckDef>
 						<interval>6</interval>
+						<timeRange>-0.41~0</timeRange>
 						<scale>0.5~0.7</scale>
-						<timeRange>-1~1</timeRange>
+						<color>(0.6, 0.85, 1, 0.6)</color>
 					</li>
-					<!-- Air stirring at their feet as the sigils lift them. -->
+					<li>
+						<fleckDef>DMST_BroomGlitter</fleckDef>
+						<interval>3</interval>
+						<offset>(0.2, 0, -0.22)</offset>
+						<spawnRadius>0.25</spawnRadius>
+						<timeRange>-0.36~0</timeRange>
+						<scale>1~1.5</scale>
+						<velocityAngle>150~210</velocityAngle>
+						<velocitySpeed>0.1~0.3</velocitySpeed>
+						<color>(0.6, 0.85, 1)</color>
+					</li>
 					<li>
 						<fleckDef>AirPuff</fleckDef>
 						<interval>6</interval>
@@ -252,12 +283,20 @@
 						<velocityAngle>0~360</velocityAngle>
 						<velocitySpeed>0.3~0.6</velocitySpeed>
 					</li>
-					<!-- Kick-off, on the one tick at 0: a psychic shockwave and a ring of dust. -->
+					<!-- Kick-off, on the one tick at 0: a psychic shockwave and a flash across the ground, a ring of air and dust, a burst of glitter. -->
 					<li>
 						<fleckDef>PsycastAreaEffect</fleckDef>
 						<interval>1</interval>
 						<atGround>true</atGround>
 						<timeRange>0~0.004</timeRange>
+					</li>
+					<li>
+						<fleckDef>DMST_BroomBurst</fleckDef>
+						<interval>1</interval>
+						<atGround>true</atGround>
+						<timeRange>0~0.004</timeRange>
+						<scale>0.8~0.8</scale>
+						<color>(0.6, 0.85, 1, 0.7)</color>
 					</li>
 					<li>
 						<fleckDef>AirPuff</fleckDef>
@@ -269,55 +308,61 @@
 						<velocityAngle>0~360</velocityAngle>
 						<velocitySpeed>1.5~2.5</velocitySpeed>
 					</li>
-				</flecks>
-				<rotatePawn>true</rotatePawn>
-				<pawnScaleCurve>
-					<points>
-						<li>(0.2, 1)</li>
-						<li>(1, 0.35)</li>
-					</points>
-				</pawnScaleCurve>
-			</li>
-			<li Class="Militarmagier.BroomRideExtension">
-				<bobCurve>
-					<points>
-						<li>(-0.36, 0)</li>
-						<li>(-0.27, 0.06)</li>
-						<li>(-0.07, 0.06)</li>
-						<li>(-0.036, 0)</li>
-					</points>
-				</bobCurve>
-				<riderFlecks>
-					<!-- While hovering, sparks drip from the sigils. -->
 					<li>
-						<fleckDef>MicroSparks</fleckDef>
-						<interval>7</interval>
-						<offset>(0.2, 0, -0.22)</offset>
-						<timeRange>-0.41~0</timeRange>
-						<scale>0.4~0.6</scale>
-						<velocityAngle>160~200</velocityAngle>
-						<velocitySpeed>0.2~0.4</velocitySpeed>
-						<color>(0.75, 0.9, 1)</color>
+						<fleckDef>DustPuff</fleckDef>
+						<interval>1</interval>
+						<count>5</count>
+						<atGround>true</atGround>
+						<spawnRadius>0.4</spawnRadius>
+						<timeRange>0~0.004</timeRange>
+						<scale>1~1.4</scale>
+						<velocityAngle>0~360</velocityAngle>
+						<velocitySpeed>0.8~1.5</velocitySpeed>
+						<color>(0.7, 0.65, 0.6)</color>
 					</li>
-					<!-- In flight, a trail of sparks and glow from the broom's tail. -->
 					<li>
-						<fleckDef>MicroSparksFast</fleckDef>
+						<fleckDef>DMST_BroomGlitter</fleckDef>
+						<interval>1</interval>
+						<count>14</count>
+						<offset>(0, 0, -0.2)</offset>
+						<timeRange>0~0.004</timeRange>
+						<scale>1.2~1.8</scale>
+						<velocityAngle>0~360</velocityAngle>
+						<velocitySpeed>1.2~2.6</velocitySpeed>
+						<color>(0.6, 0.85, 1)</color>
+					</li>
+					<!-- Flight: a comet tail from the broom's tail, shedding glitter. -->
+					<li>
+						<fleckDef>DMST_BroomTrail</fleckDef>
+						<interval>1</interval>
+						<offset>(-0.65, 0, -0.2)</offset>
+						<timeRange>0~0.8</timeRange>
+						<scale>0.4~0.55</scale>
+						<color>(0.55, 0.8, 1, 0.45)</color>
+					</li>
+					<li>
+						<fleckDef>DMST_BroomGlitter</fleckDef>
 						<interval>2</interval>
 						<offset>(-0.65, 0, -0.2)</offset>
-						<timeRange>0~1</timeRange>
-						<scale>0.5~0.8</scale>
-						<velocityAngle>250~290</velocityAngle>
-						<velocitySpeed>0.5~1</velocitySpeed>
-						<color>(0.75, 0.9, 1)</color>
+						<spawnRadius>0.15</spawnRadius>
+						<timeRange>0~0.8</timeRange>
+						<scale>1~1.5</scale>
+						<velocityAngle>230~310</velocityAngle>
+						<velocitySpeed>0.3~0.9</velocitySpeed>
+						<color>(0.6, 0.85, 1)</color>
 					</li>
+					<!-- Fading out: twinkles scatter off the rider, still bright while the rider melts away. -->
 					<li>
-						<fleckDef>LightningGlow</fleckDef>
-						<interval>3</interval>
-						<offset>(-0.65, 0, -0.2)</offset>
-						<timeRange>0~1</timeRange>
-						<scale>0.35~0.5</scale>
-						<velocityAngle>260~280</velocityAngle>
-						<velocitySpeed>0.2~0.4</velocitySpeed>
+						<fleckDef>DMST_BroomTwinkle</fleckDef>
+						<interval>2</interval>
+						<offset>(0, 0, 0.15)</offset>
+						<spawnRadius>0.45</spawnRadius>
+						<timeRange>0.3~0.75</timeRange>
+						<scale>0.35~0.55</scale>
+						<velocityAngle>0~360</velocityAngle>
+						<velocitySpeed>0.2~0.6</velocitySpeed>
+						<color>(0.8, 0.93, 1)</color>
+						<fadeWithRider>false</fadeWithRider>
 					</li>
 				</riderFlecks>
 			</li>
@@ -325,10 +370,11 @@
 	</ThingDef>
 
 	<!--
-		Landing, 210 ticks; x = ticks since it appeared / 210. Dive in from behind, high and far, nose down
-		(0 to 0.55), flare nose up to brake with sparks spraying ahead (0.55 to 0.8), hover and settle while the
-		sigils blow the dust about (0.8 to 0.93), then hop down. skyfaller Inherit="False" drops the base's drop
-		pod fall whistle and impact thud.
+		Landing, 210 ticks; x = ticks since it appeared / 210. Condense out of the sky in a gathering of
+		twinkles (0 to 0.38) while diving in from behind, high and far, nose down (0 to 0.55), flare nose up to
+		brake with glitter spraying ahead (0.55 to 0.8), hover and settle while the sigils blow the dust about
+		(0.8 to 0.93), then hop down. skyfaller Inherit="False" drops the base's drop pod fall whistle and
+		impact thud.
 	-->
 	<ThingDef ParentName="FFF_WorldFlightIncomingBase">
 		<defName>DMST_BroomFlightIncoming</defName>
@@ -379,21 +425,9 @@
 		</skyfaller>
 		<modExtensions>
 			<li Class="Fortified.WorldFlightEffectExtension">
-				<flecks>
-					<li>
-						<fleckDef>LightningGlow</fleckDef>
-						<interval>6</interval>
-						<scale>0.5~0.7</scale>
-					</li>
-				</flecks>
+				<flecks />
 				<vanillaImpactEffects>false</vanillaImpactEffects>
 				<rotatePawn>true</rotatePawn>
-				<pawnScaleCurve>
-					<points>
-						<li>(0, 0.4)</li>
-						<li>(0.5, 1)</li>
-					</points>
-				</pawnScaleCurve>
 			</li>
 			<li Class="Militarmagier.BroomRideExtension">
 				<bobCurve>
@@ -404,39 +438,78 @@
 						<li>(0.97, 0)</li>
 					</points>
 				</bobCurve>
+				<alphaCurve>
+					<points>
+						<li>(0.04, 0)</li>
+						<li>(0.38, 1)</li>
+					</points>
+				</alphaCurve>
 				<riderFlecks>
-					<!-- The dive: a trail of sparks and glow from the broom's tail. -->
+					<!-- Fading in: twinkles gather around the rider as they condense out of the sky. -->
 					<li>
-						<fleckDef>MicroSparksFast</fleckDef>
+						<fleckDef>DMST_BroomTwinkle</fleckDef>
 						<interval>2</interval>
+						<offset>(0, 0, 0.15)</offset>
+						<spawnRadius>0.5</spawnRadius>
+						<timeRange>0~0.36</timeRange>
+						<scale>0.35~0.55</scale>
+						<velocityAngle>0~360</velocityAngle>
+						<velocitySpeed>0.1~0.3</velocitySpeed>
+						<color>(0.8, 0.93, 1)</color>
+						<fadeWithRider>false</fadeWithRider>
+					</li>
+					<!-- The dive: a comet tail from the broom's tail, shedding glitter. -->
+					<li>
+						<fleckDef>DMST_BroomTrail</fleckDef>
+						<interval>1</interval>
 						<offset>(-0.65, 0, -0.2)</offset>
 						<timeRange>0~0.62</timeRange>
-						<scale>0.5~0.8</scale>
-						<velocityAngle>250~290</velocityAngle>
-						<velocitySpeed>0.5~1</velocitySpeed>
-						<color>(0.75, 0.9, 1)</color>
+						<scale>0.4~0.55</scale>
+						<color>(0.55, 0.8, 1, 0.45)</color>
 					</li>
+					<li>
+						<fleckDef>DMST_BroomGlitter</fleckDef>
+						<interval>2</interval>
+						<offset>(-0.65, 0, -0.2)</offset>
+						<spawnRadius>0.15</spawnRadius>
+						<timeRange>0~0.62</timeRange>
+						<scale>1~1.5</scale>
+						<velocityAngle>230~310</velocityAngle>
+						<velocitySpeed>0.3~0.9</velocitySpeed>
+						<color>(0.6, 0.85, 1)</color>
+					</li>
+					<!-- The flare: the sigils brake with a glow at the broom's head, spraying glitter forward and down. -->
 					<li>
 						<fleckDef>LightningGlow</fleckDef>
-						<interval>3</interval>
-						<offset>(-0.65, 0, -0.2)</offset>
-						<timeRange>0~0.6</timeRange>
-						<scale>0.35~0.5</scale>
-						<velocityAngle>260~280</velocityAngle>
-						<velocitySpeed>0.2~0.4</velocitySpeed>
-					</li>
-					<!-- The flare: the sigils brake, spraying sparks forward and down. -->
-					<li>
-						<fleckDef>MicroSparksFast</fleckDef>
-						<interval>1</interval>
-						<offset>(0.1, 0, -0.25)</offset>
+						<interval>4</interval>
+						<offset>(0.3, 0, -0.22)</offset>
 						<timeRange>0.6~0.8</timeRange>
-						<scale>0.5~0.8</scale>
-						<velocityAngle>115~160</velocityAngle>
-						<velocitySpeed>0.8~1.4</velocitySpeed>
-						<color>(0.75, 0.9, 1)</color>
+						<scale>0.45~0.6</scale>
+						<color>(0.6, 0.85, 1, 0.7)</color>
 					</li>
-					<!-- The hover: downwash stirs the dust on the ground below. -->
+					<li>
+						<fleckDef>DMST_BroomGlitter</fleckDef>
+						<interval>1</interval>
+						<count>2</count>
+						<offset>(0.3, 0, -0.25)</offset>
+						<timeRange>0.6~0.8</timeRange>
+						<scale>1.2~1.8</scale>
+						<velocityAngle>110~160</velocityAngle>
+						<velocitySpeed>1~2</velocitySpeed>
+						<color>(0.6, 0.85, 1)</color>
+					</li>
+					<!-- The hover: glitter dripping from the sigils, their downwash stirring the dust below. -->
+					<li>
+						<fleckDef>DMST_BroomGlitter</fleckDef>
+						<interval>3</interval>
+						<offset>(0.2, 0, -0.22)</offset>
+						<spawnRadius>0.25</spawnRadius>
+						<timeRange>0.8~0.97</timeRange>
+						<scale>1~1.5</scale>
+						<velocityAngle>150~210</velocityAngle>
+						<velocitySpeed>0.1~0.3</velocitySpeed>
+						<color>(0.6, 0.85, 1)</color>
+					</li>
 					<li>
 						<fleckDef>AirPuff</fleckDef>
 						<interval>5</interval>
@@ -447,11 +520,16 @@
 						<velocitySpeed>0.4~0.8</velocitySpeed>
 					</li>
 				</riderFlecks>
-				<!-- Stepping down: a soft psychic pulse and a puff of dust. -->
+				<!-- Stepping down: a soft psychic pulse and flash, a puff of air and dust, the last of the glitter. -->
 				<touchdownFlecks>
 					<li>
 						<fleckDef>PsycastAreaEffect</fleckDef>
 						<scale>0.8~0.8</scale>
+					</li>
+					<li>
+						<fleckDef>DMST_BroomBurst</fleckDef>
+						<scale>0.6~0.6</scale>
+						<color>(0.6, 0.85, 1, 0.6)</color>
 					</li>
 					<li>
 						<fleckDef>AirPuff</fleckDef>
@@ -459,6 +537,23 @@
 						<scale>1.2~1.6</scale>
 						<velocityAngle>0~360</velocityAngle>
 						<velocitySpeed>1~1.8</velocitySpeed>
+					</li>
+					<li>
+						<fleckDef>DustPuff</fleckDef>
+						<count>4</count>
+						<spawnRadius>0.3</spawnRadius>
+						<scale>0.9~1.2</scale>
+						<velocityAngle>0~360</velocityAngle>
+						<velocitySpeed>0.6~1.2</velocitySpeed>
+						<color>(0.7, 0.65, 0.6)</color>
+					</li>
+					<li>
+						<fleckDef>DMST_BroomGlitter</fleckDef>
+						<count>10</count>
+						<scale>1.2~1.8</scale>
+						<velocityAngle>0~360</velocityAngle>
+						<velocitySpeed>0.8~1.8</velocitySpeed>
+						<color>(0.6, 0.85, 1)</color>
 					</li>
 				</touchdownFlecks>
 			</li>

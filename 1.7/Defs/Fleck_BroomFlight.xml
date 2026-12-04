@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+	<!--
+		Particles for the broom's world flight (DMST_BroomFlightLeaving / DMST_BroomFlightIncoming in
+		Weapon_MagierBroom.xml). Vanilla Core textures only. Glow flecks are left white and tinted per use
+		(BroomRideFleck.color), so the takeoff and landing share one palette.
+	-->
+
+	<!-- The broom's comet tail: a glow left behind every tick, shrinking as it fades, so together they draw a streak. -->
+	<FleckDef ParentName="FleckBase_Thrown">
+		<defName>DMST_BroomTrail</defName>
+		<altitudeLayer>MoteOverhead</altitudeLayer>
+		<fadeInTime>0</fadeInTime>
+		<solidTime>0.06</solidTime>
+		<fadeOutTime>0.4</fadeOutTime>
+		<growthRate>-0.9</growthRate>
+		<graphicData>
+			<texPath>Things/Mote/LightningGlow</texPath>
+			<shaderType>MoteGlow</shaderType>
+		</graphicData>
+	</FleckDef>
+
+	<!-- Glitter shed by the sigils: tiny sparks that drift off and sink. -->
+	<FleckDef ParentName="FleckBase_Thrown">
+		<defName>DMST_BroomGlitter</defName>
+		<altitudeLayer>MoteOverhead</altitudeLayer>
+		<fadeInTime>0.03</fadeInTime>
+		<solidTime>0.25</solidTime>
+		<fadeOutTime>0.5</fadeOutTime>
+		<acceleration>(0, 0, -0.9)</acceleration>
+		<graphicData>
+			<texPath>Things/Mote/SparkThrownBlue</texPath>
+			<shaderType>MoteGlow</shaderType>
+			<drawSize>0.12</drawSize>
+		</graphicData>
+	</FleckDef>
+
+	<!-- A twinkle that flares and shrinks away: the rider dissolving into the sky, or condensing out of it. -->
+	<FleckDef ParentName="FleckBase_Thrown">
+		<defName>DMST_BroomTwinkle</defName>
+		<altitudeLayer>MoteOverhead</altitudeLayer>
+		<fadeInTime>0.08</fadeInTime>
+		<solidTime>0.1</solidTime>
+		<fadeOutTime>0.35</fadeOutTime>
+		<growthRate>-0.6</growthRate>
+		<graphicData>
+			<texPath>Things/Mote/SparkFlash</texPath>
+			<shaderType>MoteGlow</shaderType>
+		</graphicData>
+	</FleckDef>
+
+	<!-- Kick-off and touchdown: the sigils' light flashing out across the ground. -->
+	<FleckDef ParentName="FleckBase_Thrown">
+		<defName>DMST_BroomBurst</defName>
+		<altitudeLayer>MoteLow</altitudeLayer>
+		<fadeInTime>0.02</fadeInTime>
+		<solidTime>0.05</solidTime>
+		<fadeOutTime>0.35</fadeOutTime>
+		<growthRate>6</growthRate>
+		<graphicData>
+			<texPath>Things/Mote/LightningGlow</texPath>
+			<shaderType>MoteGlow</shaderType>
+		</graphicData>
+	</FleckDef>
+
+</Defs>
